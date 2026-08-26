@@ -1,82 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Download, Apple, Monitor } from 'lucide-react';
 import { DownloadButton, type DownloadOption } from './DownloadButton';
 
-// Video format configuration interface
-interface VideoFormat {
-  src: string;
-  type: string;
-  codecs?: string;
-  priority: number; // Higher is better
-}
-
-// OS Platform detection
-type Platform = 'macOS' | 'Windows' | 'Other';
-
-const getPlatform = (): Platform => {
-  if (typeof navigator === 'undefined') return 'Other';
-  const platform = navigator.platform.toLowerCase();
-  const ua = navigator.userAgent.toLowerCase();
-  
-  if (platform.includes('mac') || ua.includes('mac os')) return 'macOS';
-  if (platform.includes('win') || ua.includes('windows')) return 'Windows';
-  return 'Other';
-};
-
-// Check video format support
-const checkVideoSupport = (type: string, codecs?: string): boolean => {
-  if (typeof document === 'undefined') return false;
-  const video = document.createElement('video');
-  const format = codecs ? `${type}; codecs="${codecs}"` : type;
-  const canPlay = video.canPlayType(format);
-  return canPlay === 'probably' || canPlay === 'maybe';
-};
-
-const useVideoSources = () => {
-  const [platform] = useState<Platform>(() => getPlatform());
-
-  const sources = useMemo(() => {
-    const mp4Format: VideoFormat = { 
-      src: '/videos/idle.mp4', 
-      type: 'video/mp4', 
-      priority: 1 
-    };
-    
-    const webmFormat: VideoFormat = { 
-      src: '/videos/idle.webm', 
-      type: 'video/webm', 
-      codecs: 'vp9',
-      priority: 2 
-    };
-
-    let selectedSources: VideoFormat[] = [];
-
-    // Platform-specific logic based on compatibility testing requirements
-    if (platform === 'macOS') {
-      // macOS: Default to MP4 for best performance and compatibility (Safari)
-      selectedSources = [mp4Format];
-    } else if (platform === 'Windows') {
-      // Windows: Check WebM (VP9) support first, fallback to MP4
-      // This dynamic selection ensures better quality/transparency where supported (modern browsers)
-      // while maintaining compatibility with older systems (IE11/Legacy Edge)
-      const supportsWebM = checkVideoSupport(webmFormat.type, webmFormat.codecs);
-      
-      if (supportsWebM) {
-        selectedSources = [webmFormat, mp4Format];
-      } else {
-        selectedSources = [mp4Format, webmFormat];
-      }
-    } else {
-      // Other platforms (Linux, Android, etc.): Default standard behavior
-      selectedSources = [webmFormat, mp4Format];
-    }
-
-    return selectedSources;
-  }, [platform]);
-
-  return { sources, platform };
-};
+// Sensitivity coefficient for mouse-to-video-seek mapping
+const SENSITIVITY = 0.8;
 
 const DOWNLOAD_LINKS = {
   macOS: {
@@ -125,12 +53,104 @@ const Hero: React.FC = () => {
     { id: 'arm', label: 'ARM 版本', subLabel: 'ARM64 架构', url: DOWNLOAD_LINKS.windows.arm }
   ];
 
-  const { sources, platform } = useVideoSources();
+  // Video seek control refs
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const prevXRef = useRef<number | null>(null);
+  const targetTimeRef = useRef<number>(0);
+  const isSeekingRef = useRef<boolean>(false);
+
+  // Seek queue processor: prevents seek-flooding by queuing jumps via onseeked
+  const processSeekQueue = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const currentTime = video.currentTime;
+    const target = targetTimeRef.current;
+
+    // Only seek if target has actually changed
+    if (Math.abs(currentTime - target) > 0.01) {
+      isSeekingRef.current = true;
+      video.currentTime = target;
+    } else {
+      isSeekingRef.current = false;
+    }
+  }, []);
+
+  // Handle seeked event to process next queued target
+  const handleSeeked = useCallback(() => {
+    isSeekingRef.current = false;
+    // Check if targetTime changed during the seek, if so process again
+    const video = videoRef.current;
+    if (video && Math.abs(video.currentTime - targetTimeRef.current) > 0.01) {
+      processSeekQueue();
+    }
+  }, [processSeekQueue]);
+
+  // Loaded metadata: set initial target time to middle of video
+  const handleLoadedMetadata = useCallback(() => {
+    const video = videoRef.current;
+    if (video) {
+      targetTimeRef.current = video.duration / 2;
+      processSeekQueue();
+    }
+  }, [processSeekQueue]);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      const video = videoRef.current;
+      if (!video || !video.duration || isNaN(video.duration)) return;
+
+      const currentX = e.clientX;
+      const prevX = prevXRef.current;
+
+      // Initialize prevX on first move
+      if (prevX === null) {
+        prevXRef.current = currentX;
+        return;
+      }
+
+      // Calculate horizontal delta
+      const delta = currentX - prevX;
+      prevXRef.current = currentX;
+
+      // Convert delta to time offset
+      const timeDelta = (delta / window.innerWidth) * SENSITIVITY * video.duration;
+
+      // Update and clamp target time
+      let newTarget = targetTimeRef.current + timeDelta;
+      newTarget = Math.max(0, Math.min(video.duration, newTarget));
+      targetTimeRef.current = newTarget;
+
+      // Trigger seek if not currently seeking
+      if (!isSeekingRef.current) {
+        processSeekQueue();
+      }
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+    };
+  }, [processSeekQueue]);
 
   return (
     <section className="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden bg-white dark:bg-gray-900">
-      {/* Background decoration */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0 bg-gradient-to-r from-blue-50 via-white to-white dark:from-gray-900 dark:to-gray-800">
+      {/* Video Background */}
+      <video
+        ref={videoRef}
+        muted
+        playsInline
+        preload="auto"
+        onSeeked={handleSeeked}
+        onLoadedMetadata={handleLoadedMetadata}
+        className="absolute top-0 left-0 w-full h-full object-cover z-0"
+      >
+        <source src="/videos/bj.mp4" type="video/mp4" />
+      </video>
+
+      {/* Overlay gradient for readability */}
+      <div className="absolute top-0 left-0 w-full h-full z-[1] bg-gradient-to-r from-white/80 via-white/60 to-white/40 dark:from-gray-900/90 dark:via-gray-900/70 dark:to-gray-800/50 pointer-events-none">
       </div>
 
       <div className="max-w-[1200px] mx-auto px-6 z-10 grid md:grid-cols-2 gap-12 items-center">
@@ -188,20 +208,6 @@ const Hero: React.FC = () => {
         >
           <div className="relative w-full max-w-md aspect-square flex items-center justify-center">
             <div className="absolute inset-0 bg-gradient-to-tr from-blue-200 to-purple-200 rounded-full opacity-30 dark:opacity-10 blur-2xl" />
-            <video 
-              autoPlay 
-              loop 
-              muted 
-              playsInline
-              className="relative z-10 w-full h-auto drop-shadow-2xl rounded-2xl mix-blend-screen"
-              key={platform} // Force re-render on platform change (hydration mismatch prevention)
-            >
-              {sources.map((source) => (
-                <source key={source.src} src={source.src} type={source.type} />
-              ))}
-              {/* Fallback for older browsers */}
-              <source src="/videos/idle.mp4" type="video/mp4" />
-            </video>
           </div>
         </motion.div>
       </div>
