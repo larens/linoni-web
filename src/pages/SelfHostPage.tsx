@@ -25,7 +25,7 @@ const Section: React.FC<{
   lede?: string;
   children: React.ReactNode;
 }> = ({ id, title, lede, children }) => (
-  <section id={id} className="scroll-mt-24 border-t border-line pt-8">
+  <section id={id} className="border-t border-line pt-8">
     <h2 className="text-[22px] font-bold tracking-tight text-ink">{title}</h2>
     {lede && <p className="mt-2 text-[15px] leading-7 text-ink-2">{lede}</p>}
     <div className="mt-5">{children}</div>

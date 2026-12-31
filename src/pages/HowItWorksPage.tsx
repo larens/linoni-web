@@ -21,7 +21,7 @@ const HowItWorksPage: React.FC = () => {
             <section
               key={section.id}
               id={section.id}
-              className="scroll-mt-24 rounded-2xl border border-line p-5 md:p-7"
+              className="rounded-2xl border border-line p-5 md:p-7"
             >
               <div className="grid gap-6 md:grid-cols-[150px_minmax(0,1fr)] md:gap-10">
                 <div>

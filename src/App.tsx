@@ -17,12 +17,25 @@ const ScrollManager: React.FC = () => {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    if (hash) {
-      const target = document.querySelector(hash);
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
+    // 分享链接里可能出现 #1 这类非法 id；getElementById 不做选择器解析，再包一层 try/catch 兜住畸形转义
+    const scrollToHash = () => {
+      if (hash.length < 2) return false;
+      let id = hash.slice(1);
+      try {
+        id = decodeURIComponent(id);
+      } catch {
+        // 保留未解码的原始值，继续尝试查找
       }
+      const target = document.getElementById(id);
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    };
+
+    try {
+      if (scrollToHash()) return;
+    } catch {
+      // 锚点定位失败时退回到页面顶部，不阻断渲染
     }
     window.scrollTo(0, 0);
   }, [pathname, hash]);

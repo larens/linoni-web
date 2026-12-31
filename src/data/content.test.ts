@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { changelog } from '../data/changelog';
+import { changelog, recentUpdates } from '../data/changelog';
 import { RELEASE, USAGE_TIERS } from '../data/downloads';
 import { scenarios } from '../data/scenarios';
 import { DEPLOY, HERO, MECHANISM, SERVER_OWNED } from '../data/site';
@@ -7,6 +7,13 @@ import { DEPLOY, HERO, MECHANISM, SERVER_OWNED } from '../data/site';
 describe('版本号单一来源', () => {
   it('/changelog 首条版本等于 RELEASE.version', () => {
     expect(changelog[0].version.replace(/^v/, '')).toBe(RELEASE.version);
+  });
+
+  it('首页 B12 的更新摘要只取当前产品线（assistant 时期）', () => {
+    expect(recentUpdates.length).toBeGreaterThan(0);
+    expect(recentUpdates.length).toBeLessThanOrEqual(3);
+    expect(recentUpdates.every((item) => item.era === 'assistant')).toBe(true);
+    expect(recentUpdates.map((item) => item.version)).not.toContain('v3.0.1');
   });
 });
 

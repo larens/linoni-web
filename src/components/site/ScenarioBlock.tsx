@@ -18,7 +18,7 @@ const ScenarioBlock: React.FC<ScenarioBlockProps> = ({ scenario, className = '' 
     <section
       id={`scenario-${scenario.id}`}
       data-scenario={scenario.id}
-      className={`scroll-mt-24 border-t border-line py-14 first:border-t-0 md:py-20 ${className}`}
+      className={`border-t border-line py-14 first:border-t-0 md:py-20 ${className}`}
     >
       <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,0.82fr)] md:gap-14">
         <div className={shotOnRight ? '' : 'md:order-2'}>

@@ -96,7 +96,7 @@ const DownloadPage: React.FC = () => {
               className="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-[15px] font-medium text-white transition-colors hover:bg-[#2A2D34]"
             >
               <Download size={16} />
-              下载 APK（Android）
+              去 Releases 拿 APK（Android）
             </a>
             <Link
               to="/self-host"
@@ -191,13 +191,16 @@ const DownloadPage: React.FC = () => {
             ，支持 {OCTOP.packages.join(' / ')}。
           </p>
 
-          <div className="mt-5 space-y-2">
-            {safety.map((item) => (
-              <div key={item.id} className="rounded-xl bg-canvas p-4">
-                <p className="text-[13.5px] font-medium text-ink">{item.claim}</p>
-                <p className="mt-1 text-[13px] leading-6 text-ink-2">{item.reality}</p>
-              </div>
-            ))}
+          <div className="mt-6">
+            <h3 className="text-[15px] font-medium text-ink">我们不承诺什么</h3>
+            <div className="mt-2 space-y-2">
+              {safety.map((item) => (
+                <div key={item.id} className="rounded-xl bg-canvas p-4">
+                  <p className="text-[13.5px] font-medium text-ink">{item.claim}</p>
+                  <p className="mt-1 text-[13px] leading-6 text-ink-2">{item.reality}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 

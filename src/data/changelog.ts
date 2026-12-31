@@ -94,7 +94,10 @@ export const changelog: UpdateItem[] = [
   },
 ];
 
-export const recentUpdates = changelog.slice(0, 3);
+// 首页 B12 只露当前产品线的更新；桌面端时期的历史条目留在 /changelog 里备查
+export const recentUpdates = changelog
+  .filter((item) => item.era === 'assistant')
+  .slice(0, 3);
 
 export const changelogIntro = {
   title: '更新日志',
