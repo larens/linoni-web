@@ -1,24 +1,21 @@
 // 六个场景的唯一数据源：首页 B2/B3–B8、/scenarios 总览、六个详情页都从这里渲染。
 
-export type ShotMark = { id: 1 | 2 | 3; x: number; y: number };
+// 摄影：4:5 竖幅，900/1200 两档 + WebP 回退（规范 5.1 / 5.5）
+export type ScenarioPhoto = {
+  id: 's1' | 's2' | 's3' | 's4' | 's5' | 's6';
+  jpg900: string;
+  jpg1200: string;
+  webp900: string;
+  webp1200: string;
+  alt: string;
+  // 顶部两枚图注胶囊：主图注（92% 白底）+ 补充说明
+  caption: [string, string];
+  // 占位色，避免图片加载时抖色
+  bg: string;
+};
 
-export type Shot =
-  | {
-      kind: 'image';
-      src: string;
-      width: number;
-      height: number;
-      alt: string;
-      caption: [string, string, string];
-      marks: ShotMark[];
-    }
-  | {
-      kind: 'mock';
-      mock: 'approval' | 'task' | 'proactive' | 'review';
-      alt: string;
-      caption: [string, string, string];
-      note: '示意';
-    };
+// 界面示意卡的六种形态，全部是 DOM 重绘，不用任何产品截图
+export type MockId = 'today' | 'plan' | 'approval' | 'running' | 'proactive' | 'diary';
 
 export type Scenario = {
   id: 'morning' | 'plan' | 'approve' | 'waiting' | 'checkin' | 'review';
@@ -29,7 +26,8 @@ export type Scenario = {
   goal: string;
   steps: [string, string, string];
   boundary: string;
-  shot: Shot;
+  photo: ScenarioPhoto;
+  mock: MockId;
   cta: string;
   detail: {
     headline: string;
@@ -54,19 +52,17 @@ export const scenarios: Scenario[] = [
       '你打开手机，第一屏就是这份清单；每张卡都能点回它原来的来处。',
     ],
     boundary: '它不会在信息还没同步上时假装「今天没事」，会直接告诉你哪一块没拿到。',
-    shot: {
-      kind: 'image',
-      src: '/images/product/today-morning.png',
-      width: 370,
-      height: 975,
-      alt: '今日前期卡片：显示「现在先处理」，以及来源「AI 与科技信号」和更新时间',
-      caption: ['今天最该处理的一张卡', '来源和更新时间', '点开能回到原文'],
-      marks: [
-        { id: 1, x: 55, y: 16 },
-        { id: 2, x: 30, y: 11 },
-        { id: 3, x: 15, y: 66 },
-      ],
+    photo: {
+      id: 's1',
+      jpg900: '/assets/scenes/s1/s1_900x1125.jpg',
+      jpg1200: '/assets/scenes/s1/s1_1200x1500.jpg',
+      webp900: '/assets/scenes/s1/s1_900x1125.webp',
+      webp1200: '/assets/scenes/s1/s1_1200x1500.webp',
+      alt: '七点半的餐桌，窗光落在木桌上，一杯咖啡和一本合上的笔记',
+      caption: ['07:30 · 早餐桌', '窗光 / 咖啡 / 还没打开的一天'],
+      bg: '#E8DFCD',
     },
+    mock: 'today',
     cta: '看这个早上怎么开始',
     detail: {
       headline: '你还没醒，它已经在排今天的顺序',
@@ -91,19 +87,17 @@ export const scenarios: Scenario[] = [
       '你点批准它才开始；不批准，就一步都不动。',
     ],
     boundary: '它不会先干起来再找你补签，也不会有「已经花掉一半」这种意外。',
-    shot: {
-      kind: 'image',
-      src: '/images/product/plan-card.png',
-      width: 380,
-      height: 520,
-      alt: '计划卡：一个子任务、128.0k 额度上界、并发 2、每个子任务最多 3 次尝试，下方是拒绝与批准并执行',
-      caption: ['每一步最多试几次', '这单最多花多少额度', '批准或拒绝，你来定'],
-      marks: [
-        { id: 1, x: 30, y: 40.5 },
-        { id: 2, x: 74, y: 36.5 },
-        { id: 3, x: 55, y: 62 },
-      ],
+    photo: {
+      id: 's2',
+      jpg900: '/assets/scenes/s2/s2_800x1000.jpg',
+      jpg1200: '/assets/scenes/s2/s2_1200x1500.jpg',
+      webp900: '/assets/scenes/s2/s2_800x1000.webp',
+      webp1200: '/assets/scenes/s2/s2_1200x1500.webp',
+      alt: '上午的书桌俯视四十五度：一张手写便签、一支铅笔、一张折起的收据，边上一杯水',
+      caption: ['交办 · 书桌', '便签 / 铅笔 / 先看清楚再动手'],
+      bg: '#E6E5E0',
     },
+    mock: 'plan',
     cta: '看它怎么拆一件事',
     detail: {
       headline: '先看计划，再决定要不要花这份钱',
@@ -128,13 +122,17 @@ export const scenarios: Scenario[] = [
       '你点头它才动手，而且只动这一次；断网、重发，都不会变成两次。',
     ],
     boundary: '它不会把「没把握」写成「已完成」，也不会自己偷偷重试。',
-    shot: {
-      kind: 'mock',
-      mock: 'approval',
-      alt: '界面示意：写操作确认卡，列出动作摘要、影响范围、来源会话，底部是拒绝与批准并执行',
-      caption: ['要改什么，写在这里', '会影响哪些地方', '批准一次，只做一次'],
-      note: '示意',
+    photo: {
+      id: 's3',
+      jpg900: '/assets/scenes/s3/s3_800x1000.jpg',
+      jpg1200: '/assets/scenes/s3/s3_1200x1500.jpg',
+      webp900: '/assets/scenes/s3/s3_800x1000.webp',
+      webp1200: '/assets/scenes/s3/s3_1200x1500.webp',
+      alt: '午后书房侧面：一台银色小主机亮着琥珀色指示灯，旁边是手写便签，前景键盘虚化',
+      caption: ['动手 · 书房侧面', '琥珀指示灯 / 便签 / 等你点头'],
+      bg: '#DEDCD6',
     },
+    mock: 'approval',
     cta: '看它怎么保证只执行一次',
     detail: {
       headline: '它敢动手，是因为决定权一直在你手上',
@@ -159,13 +157,17 @@ export const scenarios: Scenario[] = [
       '做完的结果回到同一个对话；中途想停，随时可以停。',
     ],
     boundary: '它不会把失败说成完成，也不会把一堆过程日志糊到你面前。',
-    shot: {
-      kind: 'mock',
-      mock: 'task',
-      alt: '界面示意：左侧是进度通知，右侧是任务卡，显示执行中状态、三步进度与中止入口',
-      caption: ['现在跑到哪一步', '结果回到同一个对话', '想停的时候随时停'],
-      note: '示意',
+    photo: {
+      id: 's4',
+      jpg900: '/assets/scenes/s4/s4_800x1000.jpg',
+      jpg1200: '/assets/scenes/s4/s4_1200x1500.jpg',
+      webp900: '/assets/scenes/s4/s4_800x1000.webp',
+      webp1200: '/assets/scenes/s4/s4_1200x1500.webp',
+      alt: '午后，合上的笔记本搁在亚麻沙发扶手上，长窗影落在地面，右半是空的',
+      caption: ['等待 · 午后沙发', '长窗影 / 合上的屏幕 / 后台在跑'],
+      bg: '#E2DED6',
     },
+    mock: 'running',
     cta: '看它怎么把结果送回来',
     detail: {
       headline: '你只需要看结果，过程留在后台',
@@ -191,13 +193,17 @@ export const scenarios: Scenario[] = [
     ],
     boundary:
       '健康那部分还在实验阶段，接口一变可能就没了；它也不会把这当成医疗建议。',
-    shot: {
-      kind: 'mock',
-      mock: 'proactive',
-      alt: '界面示意：左侧是一条主动留言，右侧是主动消息设置，含频率三档与来源开关',
-      caption: ['它为什么现在开口', '多久一次由你定', '哪一类可以关掉'],
-      note: '示意',
+    photo: {
+      id: 's5',
+      jpg900: '/assets/scenes/s5/s5_800x1000.jpg',
+      jpg1200: '/assets/scenes/s5/s5_1200x1500.jpg',
+      webp900: '/assets/scenes/s5/s5_800x1000.webp',
+      webp1200: '/assets/scenes/s5/s5_1200x1500.webp',
+      alt: '黄昏的厨房台面，手机屏幕朝下，右后方一只水壶冒着汽，夕照斜进来',
+      caption: ['它先开口 · 厨房台面', '夕照 / 水汽 / 只说一句'],
+      bg: '#E7CDB2',
     },
+    mock: 'proactive',
     cta: '看它都会为什么开口',
     detail: {
       headline: '它记得，但不烦你',
@@ -223,13 +229,17 @@ export const scenarios: Scenario[] = [
       '日记留最近七天，可以按月翻；每篇都写着是谁写的，能点回当天那段对话。',
     ],
     boundary: '它不会把聊天原样抄一遍，也不会编一件没发生过的事写进日记。',
-    shot: {
-      kind: 'mock',
-      mock: 'review',
-      alt: '界面示意：上方是今天的小结卡，下方是日记详情，含今天学到的与来源签名',
-      caption: ['今天到底推进了什么', '今天学到了什么', '是谁写的，能追溯'],
-      note: '示意',
+    photo: {
+      id: 's6',
+      jpg900: '/assets/scenes/s6/s6_900x1125.jpg',
+      jpg1200: '/assets/scenes/s6/s6_1200x1500.jpg',
+      webp900: '/assets/scenes/s6/s6_900x1125.webp',
+      webp1200: '/assets/scenes/s6/s6_1200x1500.webp',
+      alt: '夜里十点四十的客厅一角：一盏台灯亮着，沙发上半杯茶，窗外是深蓝夜色',
+      caption: ['22:40 · 客厅一角', '台灯 / 半杯茶 / 收工'],
+      bg: '#22303F',
     },
+    mock: 'diary',
     cta: '看这一天怎么收口',
     detail: {
       headline: '今天发生过什么，明天从哪儿接上',

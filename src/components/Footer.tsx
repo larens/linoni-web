@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { BRAND, FOOTER_COLUMNS } from '../data/site';
 import { RELEASE } from '../data/downloads';
 
-const WechatIcon = ({ size = 22, className = '' }: { size?: number; className?: string }) => (
+const WechatIcon = ({ size = 20, className = '' }: { size?: number; className?: string }) => (
   <span
     className={`inline-block bg-current ${className}`}
     style={{
@@ -20,18 +20,15 @@ const Footer: React.FC = () => {
   const [showPreview, setShowPreview] = useState(false);
 
   return (
-    <footer className="border-t border-line bg-canvas py-14">
-      <div className="mx-auto max-w-shell px-6">
-        <div className="grid gap-10 md:grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,1fr))]">
+    <footer className="is-night bg-night pb-10 pt-14 text-ink-2">
+      <div className="shell">
+        <div className="grid gap-8 md:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div>
-            <div className="flex items-center gap-2">
-              <img src={BRAND.logo} alt="" className="h-6 w-6" />
-              <span className="text-[15px] font-semibold text-ink">
-                {BRAND.name}
-                <span className="ml-1.5 text-[12px] font-normal text-ink-3">{BRAND.latin}</span>
-              </span>
-            </div>
-            <p className="mt-3 max-w-[240px] text-[13px] leading-6 text-ink-3">
+            <span className="flex items-center gap-[9px] text-[15px] text-ink">
+              <img src={BRAND.logo} alt="" className="h-[18px] w-[18px]" />
+              {BRAND.name} {BRAND.latin}
+            </span>
+            <p className="mt-2.5 max-w-[240px] text-xs leading-[1.9] text-ink-4">
               {BRAND.full}：说一句目标，它把事办完再回来。装在你自己的机器上。
             </p>
             <div className="mt-4 flex items-center gap-3">
@@ -40,15 +37,15 @@ const Footer: React.FC = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub 仓库"
-                className="text-ink-3 transition-colors hover:text-ink"
+                className="text-ink-3 transition-colors duration-[180ms] hover:text-ink"
               >
-                <Github size={20} />
+                <Github size={18} />
               </a>
               <div className="relative">
                 <button
                   type="button"
                   aria-label="微信二维码"
-                  className="text-ink-3 transition-colors hover:text-ink"
+                  className="text-ink-3 transition-colors duration-[180ms] hover:text-ink"
                   onClick={() => setShowPreview((value) => !value)}
                   onMouseEnter={() => setShowPreview(true)}
                   onMouseLeave={() => setShowPreview(false)}
@@ -56,13 +53,13 @@ const Footer: React.FC = () => {
                   <WechatIcon />
                 </button>
                 {showPreview && (
-                  <div className="absolute bottom-full left-1/2 z-50 mb-3 w-[168px] -translate-x-1/2 rounded-lg border border-line bg-white p-2 shadow-lg">
+                  <div className="absolute bottom-full left-1/2 z-50 mb-3 w-[168px] -translate-x-1/2 rounded-tag bg-paper p-2 shadow-sh2">
                     <img
                       src="/images/wechat-qr.jpeg"
                       alt="微信扫码入群"
                       className="h-[144px] w-full object-cover"
                     />
-                    <p className="mt-1.5 text-center text-[11px] text-ink-3">微信扫码入群</p>
+                    <p className="mt-1.5 text-center text-xs text-ink-3">微信扫码入群</p>
                   </div>
                 )}
               </div>
@@ -71,8 +68,10 @@ const Footer: React.FC = () => {
 
           {FOOTER_COLUMNS.map((column) => (
             <div key={column.title}>
-              <p className="text-[12px] uppercase tracking-wide text-ink-3">{column.title}</p>
-              <ul className="mt-3 space-y-1.5">
+              <h5 className="mb-3.5 text-tag font-medium tracking-[0.1em] text-ink-4">
+                {column.title}
+              </h5>
+              <ul>
                 {column.links.map((link) =>
                   'external' in link && link.external ? (
                     <li key={link.label}>
@@ -80,14 +79,17 @@ const Footer: React.FC = () => {
                         href={link.to}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[13px] text-ink-2 hover:text-brand"
+                        className="block text-s leading-[2.1] text-ink-3 transition-colors duration-[180ms] hover:text-ink"
                       >
                         {link.label}
                       </a>
                     </li>
                   ) : (
                     <li key={link.label}>
-                      <Link to={link.to} className="text-[13px] text-ink-2 hover:text-brand">
+                      <Link
+                        to={link.to}
+                        className="block text-s leading-[2.1] text-ink-3 transition-colors duration-[180ms] hover:text-ink"
+                      >
                         {link.label}
                       </Link>
                     </li>
@@ -98,7 +100,7 @@ const Footer: React.FC = () => {
           ))}
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-line pt-6 text-[12px] text-ink-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-11 flex flex-col gap-2 border-t border-line pt-5 text-xs text-ink-4 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} Larens · {RELEASE.license} 许可
           </p>
@@ -106,7 +108,7 @@ const Footer: React.FC = () => {
             href="https://beian.miit.gov.cn/"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-ink-2"
+            className="transition-colors hover:text-ink-2"
           >
             津ICP备2026002115号-2
           </a>
