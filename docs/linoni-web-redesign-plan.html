@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>灵绒个人助理 · 官网改版方案（v2 · 含 P1 页面需求）</title>
+<title>灵绒个人助理 · 官网改版方案（v3 · 面向普通用户）</title>
 <style>
   :root{
     --ink:#16181d; --ink-2:#3d424c; --ink-3:#6b7280; --line:#e6e8ec;
@@ -100,11 +100,11 @@
 <div class="wrap">
 
 <header class="doc-head">
-  <div class="kicker">官网改版 · v2 · 含 P1 页面需求</div>
+  <div class="kicker">官网改版 · v3 · 面向普通用户</div>
   <h1>灵绒个人助理 官网改版方案</h1>
-  <p class="lede">对标腾讯小元官网（xy.tencent.com）的叙事结构与转化路径，基于 <code>larens/linoni-assistant</code> 的产品事实与 <code>larens/linoni-web</code> 的现有实现，给出场景导向的站点结构、P1 逐页需求（含截图位置与呈现方式）、私有部署的叙事顺序、导航与 CTA 设计，以及开发可直接执行的验收标准。本稿只做调研与方案，不含代码改动。</p>
+  <p class="lede">面向普通用户、以场景与情感为主的官网改版方案。对标腾讯小元官网（xy.tencent.com）的叙事结构与转化路径，基于 <code>larens/linoni-assistant</code> 的产品事实与 <code>larens/linoni-web</code> 的现有实现，给出场景导向的站点结构、P1 逐页需求（含截图位置与呈现方式）、把助理装在自己设备上的叙事与装法、导航与 CTA 设计，以及开发可直接执行的验收标准。本稿只做调研与方案，不含代码改动。</p>
   <dl class="meta">
-    <div><dt>版本</dt><dd>v2 · D1 决策后重写</dd></div>
+    <div><dt>版本</dt><dd>v3 · 面向普通用户重写</dd></div>
     <div><dt>日期</dt><dd>2026-12-31</dd></div>
     <div><dt>已定方向</dt><dd>单产品：灵绒个人助理；不再保留桌面陪伴精灵</dd></div>
     <div><dt>调研对象</dt><dd>https://xy.tencent.com/#services</dd></div>
@@ -141,7 +141,7 @@
       <li><a class="l2" href="#s5">5.6 S5 开口｜主动跟进</a></li>
       <li><a class="l2" href="#s6">5.7 S6 收工｜小结与记忆</a></li>
       <li><a href="#how">6 · 它怎么做到的（机制页）</a></li>
-      <li><a href="#private">7 · 私有部署：价值 → 情感 → 工程</a></li>
+      <li><a href="#private">7 · 把助理装在自己的设备上</a></li>
       <li><a class="l2" href="#private-order">7.1 三层叙事与顺序规则</a></li>
       <li><a class="l2" href="#private-home">7.2 首页的两个部署区块</a></li>
       <li><a class="l2" href="#selfhost">7.3 /self-host 页面需求</a></li>
@@ -159,10 +159,17 @@
 
 <section id="summary">
   <h2 class="sec"><span class="num">0</span>一页结论</h2>
-  <p class="sec-sub">v2 相对 v1 的变化与五条判断。</p>
+  <p class="sec-sub">v3 相对 v2 的三处口径变化与五条判断。</p>
 
   <div class="call ok">
     <p><span class="tag">D1 已定</span>新版官网<strong>不再保留「桌面陪伴精灵」</strong>，只沿用灵绒品牌，主站即灵绒个人助理，不做双产品并列。因此 v1 中的 <code>/companion</code> 子页、桌面端下载选项、宠物时代的 MBTI 文案与素材（<code>bj.mp4</code>、<code>idle.mp4</code>、轻宠/全宠图标）全部移出方案范围。</p>
+  </div>
+
+  <div class="call">
+    <p><span class="tag">v3 口径变化</span>官网读者改为<strong>普通用户</strong>，不再对着开发者讲：<br />
+    ① <strong>不照搬 README。</strong>README 是给开发者的（Router、Worker、幂等回执、补丁脚本），官网只说「这件事对你意味着什么」。任何一句首页文案念给不懂技术的家人听，如果她要追问「什么叫服务端」，这句就得重写。<br />
+    ② <strong>私有部署改称「把助理装在自己的设备上」。</strong>一台闲置的 Mac mini、一台旧笔记本就够；它不是长在云上，是住在你家。<br />
+    ③ <strong>允许 AI 助手陪读，但不许承诺代劳。</strong>可以用豆包、CodeBuddy、WorkBuddy 这类助手带着你一步步装、帮你读报错；能不能真的替你执行取决于那个工具本身，最终动手和授权仍然是你。禁止写「一句话让 AI 帮你装好」。</p>
   </div>
 
   <div class="cards">
@@ -175,8 +182,8 @@
       <p>学小元的模板但补上它没有的一层：小元只给「它办好了」的结果卡，灵绒还要说清「它怎么接的」。因为灵绒的差异恰在过程（计划先给你看、写操作先问你、失败不伪装成完成），只展示结果会把最强的差异点丢掉。</p>
     </div>
     <div class="card">
-      <div class="h"><span class="k">03</span>私有部署放在情感之后、下载之前</div>
-      <p>顺序固定为：场景共情 → 机制可信 → <strong>「服务器是你的」给归属感</strong> → 部署可行性 → 下载。首页在场景区块结束前<strong>不出现任何部署信息</strong>；部署区块必须紧邻下载 CTA 之前出现，并明写劝退条件。</p>
+      <div class="h"><span class="k">03</span>「装在自己设备上」放在情感之后、下载之前</div>
+      <p>顺序固定为：场景共情 → 机制可信 → <strong>「它就住在你家一台电脑上」给归属感</strong> → 装法可行性 → 下载。首页在场景结束前<strong>不出现任何安装信息</strong>；安装区块必须紧邻下载 CTA 之前，并明写劝退条件。</p>
     </div>
     <div class="card">
       <div class="h"><span class="k">04</span>界面截图成为主要论据，需要先补齐素材</div>
@@ -305,7 +312,7 @@
     <thead><tr><th class="n">#</th><th>小元的做法</th><th>为什么灵绒不能照搬</th></tr></thead>
     <tbody>
       <tr><td class="n">1</td><td>零技术名词、纯情感叙事</td><td>灵绒用户是「愿意自托管的 Android 用户与开发者」，要看机制、审批语义、许可，纯情感会被判为又一个套壳聊天</td></tr>
-      <tr><td class="n">2</td><td>一键下载、无前置条件</td><td>灵绒只装 APK 不能独立工作，必须先有 HTTPS 服务端并装补丁，门槛要写在按钮上方</td></tr>
+      <tr><td class="n">2</td><td>一键下载、无前置条件</td><td>灵绒只装 App 不能独立工作，必须先在家里一台电脑上装好 Octop，门槛要写在按钮上方</td></tr>
       <tr><td class="n">3</td><td>无独立功能页 / 文档页</td><td>灵绒机制复杂度高，需要 <code>/how-it-works</code> 与 <code>/self-host</code> 两个独立页承接深读</td></tr>
       <tr><td class="n">4</td><td>长滚动把全部内容展开</td><td>灵绒首页要控制在 12 块以内，否则开发者直接跳文档，反而丢掉「能执行」这个核心认知</td></tr>
     </tbody>
@@ -317,22 +324,24 @@
   <h2 class="sec"><span class="num">2</span>灵绒个人助理：定位与核心信息</h2>
   <p class="sec-sub">全部信息来自 <code>linoni-assistant</code> 仓库 README 与 docs，不做推断性加工。</p>
 
-  <h3>2.1 一句话定位</h3>
+  <h3>2.1 一句话定位（面向普通用户的口径）</h3>
   <div class="quote">
-    <strong>官方自述：</strong>「自托管的个人 AI 助理，跑在 Android 上。把『说目标 → 出计划 → 批准 → 后台执行 → 结果回到会话』收进一条时间线。」<br />
-    <strong>官网主标方向：</strong>「说一句目标，它把事办完再回来。」<br />
-    <strong>副标方向：</strong>「跑在 Android 上、连你自己服务器的个人助理。复杂目标先出计划，你批准后它在后台执行，结果回到同一条时间线。」
+    <strong>产品事实（仓库原话，仅内部对齐用）：</strong>自托管的个人 AI 助理，跑在 Android 上；服务端基于开源 Octop。<br />
+    <strong>官网主标：</strong>「<strong>说一句目标，它把事办完再回来。</strong>」<br />
+    <strong>副标：</strong>「把它装在你家一台闲置的电脑上——一台 Mac mini、一台旧笔记本就够。手机随时找它，日程、任务和记忆都留在那台机器里。」<br />
+    <strong>一行小字：</strong>Android 手机可用 · 需要先在一台电脑上装好 · 免费开源
   </div>
-  <p>定位里必须同时出现的三个差异词：<strong>能执行</strong>（不是聊天客户端）、<strong>可审批</strong>（写操作逐次确认）、<strong>自托管</strong>（数据和记忆在你自己的服务器上）。</p>
+  <p>官网必须让普通人一眼看懂的三件事：<strong>能替你办事</strong>（不只是聊天）、<strong>动手前会问你</strong>（不会乱改东西）、<strong>住在你自己家里</strong>（数据和记忆不上我们的服务器）。技术名词（Router / Worker / token / 幂等 / MCP / SSE）一律不进首页，只留在 <code>/how-it-works</code> 与 <code>/self-host</code>。</p>
+  <div class="call warn"><p><span class="tag">口径红线</span>不解释架构，只解释「这对你意味着什么」。<strong>「服务端」这个词不要出现在首页</strong>；需要指代时用「家里那台电脑」「装助理的那台机器」。</p></div>
 
   <h3>2.2 目标用户</h3>
   <table class="tbl compact">
     <thead><tr><th>维度</th><th>内容</th></tr></thead>
     <tbody>
-      <tr><td>适合</td><td>愿意自托管、想把 Agent 真正用在日程、任务、健康和日记上的 Android 用户与开发者</td></tr>
-      <tr><td>不适合</td><td>想要开箱即用、不准备部署服务端的人；目前没有 iOS 客户端</td></tr>
-      <tr><td>硬性门槛</td><td>Android 8.0（API 26）+；一个 HTTPS 可访问的服务端（必须部署在域名根路径）</td></tr>
-      <tr><td>隐含身份</td><td>会写 nginx、能跑 Python 补丁脚本、看得懂「幂等回执」「动作哈希」的工程型用户，以及被他们推荐来的人</td></tr>
+      <tr><td>适合</td><td>在意隐私、愿意在家里留一台电脑（Mac mini / 旧笔记本 / NAS）跑助理的家庭用户、自由职业者，以及两三个人的小团队；日常用 Android 手机</td></tr>
+      <tr><td>不适合</td><td>只想点开就用、不想在任何设备上装东西的人；用 iPhone 的人（暂无 iOS 客户端）</td></tr>
+      <tr><td>门槛（普通人视角）</td><td>一台能长期开着的电脑 + 一次安装（Octop 提供图形安装包，不必敲命令）+ 一部 Android 手机</td></tr>
+      <tr><td>出门也要用时才需要的</td><td>让手机在外网连上家里那台机器：需要一个 https 网址（域名 + 证书），或内网穿透；只在家用则同一 Wi-Fi 即可</td></tr>
     </tbody>
   </table>
 
@@ -362,7 +371,7 @@
       <tr><td class="n">S2</td><td><strong>写操作一定先问你</strong></td><td>任务级审批卡，批准绑定动作哈希 + 一次性回执；结果不确定时停下等人工核对</td><td>场景 S3</td></tr>
       <tr><td class="n">S3</td><td><strong>一条时间线</strong></td><td>会话 / Today / 任务 / 记忆共用同一份服务端状态，Worker 留在后台</td><td>首页时间线 + 场景 S4</td></tr>
       <tr><td class="n">S4</td><td><strong>会主动开口</strong></td><td>七类信号源 + 冷却与去重（<code>proactive_push_log</code>），频率/时段/来源可调</td><td>场景 S5</td></tr>
-      <tr><td class="n">S5</td><td><strong>数据在你自己的服务器上</strong></td><td>不做遥测；会话真值与长期记忆在服务端；第三方凭据不进客户端</td><td>首页「服务器是你的」</td></tr>
+      <tr><td class="n">S5</td><td><strong>它住在你自己家里</strong></td><td>不做遥测；会话与长期记忆留在你那台机器上；第三方账号凭据不进手机</td><td>首页「它就住在你家的一台电脑上」</td></tr>
     </tbody>
   </table>
 
@@ -371,16 +380,27 @@
     <li>版本 <strong>v4.0.0</strong>，MIT 许可，GitHub 公开（<code>larens/linoni-assistant</code>）；服务端基于开源 <strong>Octop</strong>（MIT）。</li>
     <li>代码规模（README，2026-11-14 同步）：286 个文件、8,375 个节点、20,249 条关系边；Kotlin 162 / Python 105。</li>
     <li>可直接使用的视觉资产：<code>assets/readme/router-hero.png</code>、<code>today-cards.png</code>、<code>octop-router-flow.svg</code>、<code>octop-architecture.svg</code>、<code>octop-overview.svg</code>、<code>social-preview.png</code>。</li>
+    <li><strong>Octop 侧已核实的安装能力</strong>（用于第 7 节的「装在自己设备上」叙事）：官方提供 <strong>Windows / macOS / Linux 图形安装包</strong>（另有飞牛 NAS 包）与一行安装脚本；<code>octop init</code> 交互式向导创建数据库与管理员；<code>octop service start</code> 可注册为 systemd / launchd / Windows 服务；默认 SQLite，数据在 <code>~/.octop/</code>；TLS 支持 <strong>Let's Encrypt 或自签</strong>。</li>
+    <li><strong>Linoni 侧对应能力</strong>：连接页可为可信内网开启「允许明文 HTTP」（默认关闭），因此「同一 Wi-Fi 家用」这条路径是真实存在的。</li>
   </ul>
   <div class="call warn"><p><span class="tag">禁止编造</span>不得出现无出处的「10k+ Downloads」这类数字（现站已有，见 G3）。下载量、用户数若无统计口径，一律不写。</p></div>
 
-  <h3>2.6 必须前置说明的门槛</h3>
+  <h3>2.6 必须先讲清的两档门槛</h3>
+  <p>官网只讲这两档，不讲部署细节：</p>
+  <table class="tbl compact">
+    <thead><tr><th>用法</th><th>实际需要什么</th><th>官网怎么写</th></tr></thead>
+    <tbody>
+      <tr><td><strong>只在家里用</strong></td><td>一台常开的电脑装好 Octop；手机与它连同一个 Wi-Fi；在 App 连接页打开「允许明文 HTTP」（默认关闭，为可信内网准备）</td><td>「在同一个屋檐下就能用」——普通人最容易跑通的一条路，应当主推</td></tr>
+      <tr><td><strong>出门也要用</strong></td><td>那台机器要有一个 https 网址：公网域名 + 证书（Octop 内置 Let's Encrypt 申请），或自签证书 + 内网穿透</td><td>「想在外面也能用，还要再配一个网址」——写成进阶选项，不要写成默认能力</td></tr>
+    </tbody>
+  </table>
+  <p>以下六条是实施侧事实，写文档、写排错、写验收时必须保留，但<strong>不进首页</strong>：</p>
   <ol>
-    <li>只装 APK 不能独立工作，<strong>必须先有服务端</strong>；必须 HTTPS、可公网访问、部署在<strong>域名根路径</strong>（不支持 <code>/octop</code> 这类子路径）。</li>
-    <li>反代需正确处理 <strong>WebSocket Upgrade</strong>、关闭 <strong>SSE 缓冲</strong>（<code>proxy_buffering off</code>），否则流式输出会卡住后一次性刷出。</li>
-    <li>Agent 的 <code>conversation_mode</code> 必须设为 <code>craft</code>，否则只能问答、不能真实调用工具。</li>
-    <li>Router 主会话、计划、任务审批与管家调度需按顺序安装 8–10 个服务端补丁脚本（幂等）。</li>
-    <li>默认配置<strong>不会</strong>自动开启 Worker 派发、预算 enforce 或真实写操作，需按 Agent 灰度验证后开启。</li>
+    <li>只装 APK 不能独立工作，<strong>必须先有一台跑着 Octop 的机器</strong>；服务端要部署在<strong>域名根路径</strong>，不支持 <code>https://example.com/octop</code> 这类子路径。</li>
+    <li>不装 nginx 也能用（Octop 自己监听端口、可自签或内置申请证书）；<strong>只有当你已有 nginx / 想复用 80·443 时</strong>才需要配置片段，且必须放过 <strong>WebSocket Upgrade</strong>、关闭 <strong>SSE 缓冲</strong>（<code>proxy_buffering off</code>），否则流式输出会卡住后一次性刷出。</li>
+    <li>Agent 的 <code>conversation_mode</code> 要设为 <code>craft</code>，否则只能问答、不能真实调用工具。</li>
+    <li>Router 主会话、计划、任务审批与管家调度需要按顺序安装 8–10 个服务端补丁脚本（幂等）。</li>
+    <li>默认配置<strong>不会</strong>自动开启 Worker 派发、预算 enforce 与真实写操作，需按 Agent 灰度验证后开启。</li>
     <li>无 iOS 客户端；TWA 为可选副交付，需额外部署 <code>/.well-known/assetlinks.json</code>。</li>
   </ol>
 </section>
@@ -512,9 +532,9 @@
     <tbody>
       <tr><td>左</td><td>Logo + 灵绒 Linoni</td><td>回首页</td></tr>
       <tr><td>中</td><td>场景 ▾（助理的一天 + 六个场景）· 它怎么做到的 · 私有部署 · 更新日志 · 帮助</td><td>≤5 项；<strong>「私有部署」必须在一级</strong>（这是本产品最重要的决策页）</td></tr>
-      <tr><td>右</td><td>GitHub 图标 + 下载（下拉：Android APK / 部署文档）</td><td>全站常驻；只有两个选项，不再有桌面端</td></tr>
+      <tr><td>右</td><td>GitHub 图标 + 下载（下拉：Android APK / 怎么装）</td><td>全站常驻；只有两个选项，不再有桌面端</td></tr>
       <tr><td>滚动联动</td><td>滚到首页某场景时，「场景」高亮，并显示当前时刻</td><td>学小元吸顶 + 指示器</td></tr>
-      <tr><td>移动端</td><td>汉堡 → 全屏抽屉（场景分组 + 其余四项），底部固定整宽「下载 Android 版」+ 次级「部署文档」</td><td>抽屉里必须同时给下载与前提</td></tr>
+      <tr><td>移动端</td><td>汉堡 → 全屏抽屉（场景分组 + 其余四项），底部固定整宽「下载 Android 版」+ 次级「怎么装」</td><td>抽屉里必须同时给下载与前提</td></tr>
     </tbody>
   </table>
 
@@ -529,10 +549,10 @@
     <tbody>
       <tr>
         <td class="n">B1</td><td><strong>Hero</strong></td>
-        <td>3 秒讲清「能执行 + 你的服务器」</td>
+        <td>3 秒讲清「能替你办事 + 住在你家里」</td>
         <td>H1 + 副标 + 双 CTA + 右侧真实界面（<code>router-hero.png</code>）+ 一行小字</td>
-        <td><strong>H1：</strong>说一句目标，它把事办完再回来。<br /><strong>副标：</strong>跑在 Android 上、连你自己服务器的个人助理。复杂目标先出计划，你批准后它在后台执行，结果回到同一条时间线。<br /><strong>小字：</strong>v4.0.0 · MIT · 需要自备 HTTPS 服务端</td>
-        <td>主：下载 Android 版<br />次：看它怎么做到的<br />→ 部署留到 B11</td>
+        <td><strong>H1：</strong>说一句目标，它把事办完再回来。<br /><strong>副标：</strong>装在你家一台闲置的电脑上——Mac mini、旧笔记本都行。手机随时找它，日程、任务和记忆都留在那台机器里。<br /><strong>小字：</strong>Android 手机可用 · 免费开源 · v4.0.0</td>
+        <td>主：下载 Android 版<br />次：看它怎么做到的<br />→ 安装说明留到 B11</td>
       </tr>
       <tr>
         <td class="n">B2</td><td><strong>一天的时间线索引</strong></td>
@@ -591,31 +611,31 @@
         <td>→ <code>/how-it-works</code></td>
       </tr>
       <tr>
-        <td class="n">B10</td><td><strong>服务器是你的</strong><br /><span class="badge new">情感位</span></td>
-        <td>把私有部署从门槛翻译成归属感</td>
-        <td>一句主标 + 三条承诺 + <code>octop-architecture.svg</code>；<strong>不出现任何安装命令</strong></td>
-        <td>标题：<strong>数据不在我们手上，因为服务器是你的</strong>。三条：不做遥测 / 会话真值与记忆留在你的服务器 / 第三方凭据不进手机。<br />收尾：这不是一个你租来的助手，<strong>是一个你养在自己机器上的。</strong></td>
-        <td>次 CTA：看看它跑在哪 → <code>/how-it-works#architecture</code></td>
+        <td class="n">B10</td><td><strong>它就住在你家一台电脑上</strong><br /><span class="badge new">情感位</span></td>
+        <td>把「要自己装」翻译成归属感</td>
+        <td>一句主标 + 三条生活化承诺 + 架构图（可点击放大）；<strong>不出现任何安装命令、端口、配置项</strong></td>
+        <td>标题：<strong>它不是长在云上，是住在你家</strong>。<br />三条：<em>一台闲着的 Mac mini 或旧笔记本就够</em>／<em>日程、聊天和记忆都存在那台机器里</em>／<em>中间没有一台我们的服务器</em>。<br />收尾：<strong>你把它请进门，它就是你家里的一台电器。</strong></td>
+        <td>文字链：它是怎么跑的 → <code>/how-it-works#architecture</code></td>
       </tr>
       <tr>
-        <td class="n">B11</td><td><strong>把它装起来</strong><br /><span class="badge p0">工程位</span></td>
-        <td>价值讲透之后，才谈可行性</td>
-        <td>三步清单 + 「需要什么」表 + 劝退句 + 双 CTA（部署文档 / 下载 APK）</td>
-        <td>标题：<strong>开始之前，先确认三件事</strong>。① Android 8.0+ ② 一个 HTTPS 可访问的服务端（域名根路径）③ 能改 nginx（WebSocket 与 SSE 必须放过）。<br />劝退：<strong>如果你想要的是装上就能用，这个版本还不适合你。</strong></td>
-        <td>主：查看部署文档 → <code>/self-host</code><br />次：下载 APK → <code>/download</code></td>
+        <td class="n">B11</td><td><strong>怎么把它装上</strong><br /><span class="badge p0">工程位</span></td>
+        <td>价值讲透之后，才谈怎么装、装在哪</td>
+        <td>三步（找一台电脑 / 装上 Octop / 手机连上）+ 两档用法（只在家 / 出门也要）+ AI 陪读说明 + 劝退句 + 双 CTA</td>
+        <td>标题：<strong>三步，它就住下了</strong>。① 找一台能长期开着的电脑 ② 装上 Octop（有图形安装包，不必敲命令）③ 手机填上那台机器的地址。<br /><strong>只在家用</strong>：同一个 Wi-Fi 就行。<strong>出门也要用</strong>：再给它配一个网址。<br /><strong>怕麻烦</strong>：可以把安装说明丢给豆包、CodeBuddy、WorkBuddy 这类助手，让它带你一步步做、帮你读报错；动手和授权还是你。<br />劝退：<strong>不想在家里留一台电脑，或者你用 iPhone，现在不用往下看。</strong></td>
+        <td>主：怎么装 → <code>/self-host</code><br />次：下载 Android 版 → <code>/download</code></td>
       </tr>
       <tr>
         <td class="n">B12</td><td><strong>收口</strong></td>
         <td>情绪收束 + 最后一次转化</td>
         <td>一句 + 双 CTA + 最近 3 条更新摘要（复用 <code>updates.ts</code>）</td>
         <td>「把日程、任务和记忆，交回一条时间线。」<br />更新行：<strong>还在迭代，改动都写在明面上</strong>（→ 更新日志）</td>
-        <td>下载 Android 版 / 部署文档 / 更新日志</td>
+        <td>下载 Android 版 / 怎么装 / 更新日志</td>
       </tr>
     </tbody>
   </table>
 
   <div class="call warn">
-    <p><span class="tag">顺序红线</span>B1–B9 之间<strong>不得出现</strong>「nginx」「补丁」「安装」「conversation_mode」等部署词汇；B10 只讲归属感不讲操作；B11 才讲操作。这条顺序是本次改版最容易被实现者破坏的约束，验收里单独设了一条（AC-P1-14）。</p>
+    <p><span class="tag">顺序红线</span>B1–B9 之间<strong>不得出现</strong>「安装 / 部署 / 服务端 / 服务器 / nginx / 补丁 / 端口 / 配置 / Router / Worker / token / 幂等」这类词汇；B10 只讲归属感、不讲操作；B11 才讲怎么装。这条顺序是本次改版最容易被实现者破坏的约束，验收里单独设了一条（AC-P1-14）。</p>
   </div>
 
   <h3 id="scn-template">4.3 场景区块的三段式模板</h3>
@@ -637,13 +657,17 @@
   <h2 class="sec"><span class="num">5</span>P1 六个场景详细需求</h2>
   <p class="sec-sub">每个场景给出：用户目标 → 助理怎么接 → 界面与截图位 → 文案方向 → CTA → 验收要点。首页用精简版，详情页用完整版，两者共用同一份 <code>scenarios.ts</code> 数据。</p>
 
+  <div class="call">
+    <p><span class="tag">术语分层</span>下表的「它怎么接」一列是<strong>内部实现口径</strong>（给开发、测试对齐用），<strong>不直接上站</strong>；站上只用「文案方向」与「边界」两列的措辞。判断标准：把文案念给不懂技术的家人听，她不需要追问「什么叫服务端 / token / 幂等」。</p>
+  </div>
+
   <h3 id="scn-index">5.1 场景总览页 <code>/scenarios</code></h3>
   <table class="tbl spec">
     <tbody>
       <tr><td>页面目标</td><td>给「想通读一遍」的人一条完整的时间轴；也是首页 B2 索引的落地页。</td></tr>
       <tr><td>结构</td><td>① 页头：一句主标 + 一句说明<br />② 纵向时间轴：07:30 → 交办 → 动手 → 等待 → 它先开口 → 收工，共 6 个节点，每个节点一张卡（时刻 + 一句标题 + 一行说明 + 小缩略图）<br />③ 时间轴末端接一句「这一天的数据，都在你自己的服务器上」+ 双 CTA</td></tr>
       <tr><td>文案方向</td><td>主标：<strong>它在一天里的六个位置</strong>。说明：不是六个功能，是同一条时间线上的六个时刻。<br />末端：看完这一天，你就知道它替你接住了什么。</td></tr>
-      <tr><td>CTA</td><td>主：下载 Android 版｜次：查看部署文档｜每张卡：进入场景 →</td></tr>
+      <tr><td>CTA</td><td>主：下载 Android 版｜次：看怎么装｜每张卡：进入场景 →</td></tr>
       <tr><td>验收要点</td><td>6 个节点的顺序固定、时刻文案与首页 B2 完全一致（同一份数据源）；每个节点都可点；时间轴在移动端纵向不断裂。</td></tr>
     </tbody>
   </table>
@@ -665,9 +689,9 @@
           <strong>标注：</strong>① 必做分组 ② 来源覆盖状态行 ③ 回到来源会话的入口。<br />
           <strong>呈现：</strong>单张竖版手机截图，右栏整宽，不加设备外框立体效果；图注三行编号列表。
         </td></tr>
-        <tr><td>文案方向</td><td>标题：<strong>七点半，今天的顺序已经排好了</strong>｜机制句：任务跑在服务端，手机关机也照跑。<br />详情页首屏：<strong>你还没醒，它已经在排今天的顺序</strong>。</td></tr>
+        <tr><td>文案方向</td><td>标题：<strong>七点半，今天的顺序已经排好了</strong>｜机制句：它跑在家里那台电脑上，你手机还没开机，它也照做。<br />详情页首屏：<strong>你还没醒，它已经在排今天的顺序</strong>。</td></tr>
         <tr><td>CTA</td><td>首页：看这个早上怎么开始 →｜详情页：下载 Android 版 / 它怎么做到的</td></tr>
-        <tr><td>验收要点</td><td>必须写明「服务端定时、与手机无关」；必须出现「来源未同步会说明」的边界；不得出现「AI 智能排期」这类未实现的承诺。</td></tr>
+        <tr><td>验收要点</td><td>必须写明「跑在家里那台电脑上、与你手机开不开机无关」；必须出现「来源未同步会说明」的边界；不得出现「AI 智能排期」这类未实现的承诺。</td></tr>
       </tbody>
     </table>
   </div>
@@ -689,7 +713,7 @@
           <strong>标注：</strong>① 每个子 Worker 的 token 上限与尝试次数 ② 整单预算条 ③ 批准 / 拒绝按钮。<br />
           <strong>呈现：</strong>与 S1 同样版式但截图换到左栏（奇偶交替），标注编号延续 ①②③ 风格。
         </td></tr>
-        <tr><td>文案方向</td><td>标题：<strong>交办一件事，先给你看它打算怎么干</strong>｜机制句：批准之前，一次模型调用都不会发生。<br />详情页首屏：<strong>先看计划，再决定要不要花这份钱</strong>。</td></tr>
+        <tr><td>文案方向</td><td>标题：<strong>交办一件事，先给你看它打算怎么干</strong>｜机制句：你点头之前，它一分钱额度都不会花。<br />详情页首屏：<strong>先看计划，再决定要不要花这份钱</strong>。</td></tr>
         <tr><td>CTA</td><td>首页：看它怎么拆一件事 →｜详情页：下载 Android 版 / 读机制说明</td></tr>
         <tr><td>验收要点</td><td>必须出现「批准前不消耗 token」；必须展示预算与尝试次数这类具体字段；<strong>不得</strong>写成「全自动帮你办事」；若截图内数字被裁切不清，允许替换为同版式的真实截图，但不得改数字。</td></tr>
       </tbody>
@@ -713,7 +737,7 @@
           <strong>标注：</strong>① 动作摘要（要改什么）② 影响范围 ③ 批准 / 拒绝。<br />
           <strong>呈现：</strong>与其它场景同版式；示意稿必须使用产品真实字段名，不得自造按钮。
         </td></tr>
-        <tr><td>文案方向</td><td>标题：<strong>改数据这一步，它一定会先问你</strong>｜机制句：批过一次，也只执行一次。<br />详情页首屏：<strong>它敢动手，是因为决定权一直在你手上</strong>。</td></tr>
+        <tr><td>文案方向</td><td>标题：<strong>改数据这一步，它一定会先问你</strong>｜机制句：你批过一次，它也只做一次，不会重复动手。<br />详情页首屏：<strong>它敢动手，是因为决定权一直在你手上</strong>。</td></tr>
         <tr><td>CTA</td><td>首页：看它怎么保证只执行一次 →｜详情页：下载 Android 版 / 读机制说明</td></tr>
         <tr><td>验收要点</td><td>三句必须同时出现：先问你 / 绑定动作 / 只执行一次；若使用示意稿，页面必须有「示意」字样；不得暗示「全自动、无需确认」。</td></tr>
       </tbody>
@@ -737,7 +761,7 @@
           <strong>标注：</strong>① 当前状态（执行中 / 重试）② 结果回到主会话的卡片 ③ 中止入口。<br />
           <strong>呈现：</strong>可做<strong>双图并排</strong>（通知 + 任务卡），这是六块里唯一允许并排的，因为要同时说明「后台」和「结果」。
         </td></tr>
-        <tr><td>文案方向</td><td>标题：<strong>关掉屏幕，它还在跑</strong>｜机制句：任务在服务端执行，结果回到同一条时间线。<br />详情页首屏：<strong>你只需要看结果，过程留在后台</strong>。</td></tr>
+        <tr><td>文案方向</td><td>标题：<strong>关掉屏幕，它还在跑</strong>｜机制句：活在家里那台电脑上干，结果回到同一个对话。<br />详情页首屏：<strong>你只需要看结果，过程留在后台</strong>。</td></tr>
         <tr><td>CTA</td><td>首页：看它怎么把结果送回来 →｜详情页：下载 Android 版 / 它怎么做到的</td></tr>
         <tr><td>验收要点</td><td>必须呈现<strong>失败态</strong>（至少一行文字说明「失败不会被标成完成」）；必须出现「随时可中止」；不得只展示成功路径。</td></tr>
       </tbody>
@@ -761,7 +785,7 @@
           <strong>标注：</strong>① 留言里的具体事件与时间 ② 频率三档 ③ 来源开关。<br />
           <strong>呈现：</strong>这是<strong>唯一使用 Tab</strong> 的场景：四个 Tab（生活关心 / 里程碑 / 关注新闻 / 对话跟进）切换同一位置的留言截图；设置截图固定在 Tab 右侧常驻，用来证明「可控」。
         </td></tr>
-        <tr><td>文案方向</td><td>标题：<strong>有些事不用你记，它会先开口</strong>｜机制句：它只说值得打扰你的那句，节奏你定。<br />详情页首屏：<strong>它记得，但不烦你</strong>。</td></tr>
+        <tr><td>文案方向</td><td>标题：<strong>有些事不用你记，它会先开口</strong>｜机制句：它只说值得打扰你的那一句，节奏你定。<br />详情页首屏：<strong>它记得，但不烦你</strong>。</td></tr>
         <tr><td>CTA</td><td>首页：看它都会为什么开口 →｜详情页：下载 Android 版 / 看节奏怎么调</td></tr>
         <tr><td>验收要点</td><td>必须同时呈现「会主动」与「可关闭 / 可调频」；健康相关内容必须带实验性说明；不得写成推送营销话术（禁止「每日推送精选」这类表述）。</td></tr>
       </tbody>
@@ -818,41 +842,54 @@
 </section>
 
 <section id="private">
-  <h2 class="sec"><span class="num">7</span>私有部署：价值 → 情感 → 工程</h2>
-  <p class="sec-sub">私有部署是核心差异点，但它必须先被感受，再被操作。</p>
+  <h2 class="sec"><span class="num">7</span>把助理装在自己的设备上</h2>
+  <p class="sec-sub">这是核心差异点，但它必须先被感受，再被操作。对外一律说「装在自己的设备上」，不说「私有化部署」「自托管服务端」。</p>
 
   <h3 id="private-order">7.1 三层叙事与顺序规则</h3>
   <table class="tbl">
     <thead><tr><th>层</th><th>要传达的</th><th>落在哪</th><th>禁止出现</th></tr></thead>
     <tbody>
-      <tr><td><strong>第一层 价值</strong></td><td>数据在你自己的服务器上：不做遥测、会话真值与记忆不离开你的机器、第三方凭据不进手机</td><td>首页 B10（第一条承诺）、<code>/how-it-works</code> M2</td><td>任何安装命令、端口、配置项</td></tr>
-      <tr><td><strong>第二层 情感</strong></td><td>归属感——「不是一个你租来的助手，是一个你养在自己机器上的」；可长期、可迁移、可审计</td><td>首页 B10 收尾句</td><td>「免费」「开源即免费」这类价格话术</td></tr>
-      <tr><td><strong>第三层 工程</strong></td><td>可行性与代价：需要什么、怎么装、装不上怎么办</td><td>首页 B11、<code>/self-host</code>、<code>/download</code></td><td>把工程细节提前到场景区块之间</td></tr>
+      <tr><td><strong>第一层 价值</strong></td><td>它住在你家一台电脑里：日程、聊天与记忆都在那台机器上；中间没有一台我们的服务器；不做遥测</td><td>首页 B10、<code>/how-it-works</code> M2</td><td>「服务端」「私有化部署」「实例」「节点」这类词</td></tr>
+      <tr><td><strong>第二层 情感</strong></td><td>归属感与安心——「不是你租来的助手，是你请进家门的」；可长期用、可搬走、可备份、可随时停掉</td><td>首页 B10 收尾句</td><td>「免费」「开源即免费」这类价格话术；「绝对安全」这类绝对化承诺</td></tr>
+      <tr><td><strong>第三层 工程</strong></td><td>怎么装、装在哪、只在家用与出门也要用的差别、装不上怎么办</td><td>首页 B11、<code>/self-host</code>、<code>/download</code></td><td>把安装细节提前到场景区块之间</td></tr>
     </tbody>
   </table>
   <div class="call warn">
-    <p><span class="tag">顺序规则（可验收）</span><br />① 首页 B1–B9 不出现部署词汇（<code>nginx</code>、<code>补丁</code>、<code>安装</code>、<code>conversation_mode</code>、<code>proxy_buffering</code>）；<br />② B10 只讲归属感，不含操作；<br />③ B11 是首页唯一讲操作的区块，且必须紧邻下载 CTA 之前；<br />④ 任何页面的下载按钮附近，必须能一次点击到达部署要求。</p>
+    <p><span class="tag">顺序规则（可验收）</span><br />① 首页 B1–B9 不出现安装与技术词汇（<code>安装</code>、<code>部署</code>、<code>服务端</code>、<code>服务器</code>、<code>nginx</code>、<code>端口</code>、<code>补丁</code>、<code>Router</code>、<code>token</code>、<code>幂等</code>）；<br />② B10 只讲归属感，不含操作；<br />③ B11 是首页唯一讲「怎么装」的区块，且必须紧邻下载 CTA 之前；<br />④ 任何页面的下载按钮附近，必须能一次点击到达「怎么装」。</p>
   </div>
 
-  <h3 id="private-home">7.2 首页的两个部署区块</h3>
-  <table class="tbl spec">
-    <thead><tr><th colspan="2">B10 · 服务器是你的（情感位）</th></tr></thead>
+  <h3>7.1.1 我们不承诺什么（诚实边界）</h3>
+  <p>这一节的内容必须原样出现在 <code>/self-host</code> 与 <code>/download</code>，首页 B11 至少出现前两条的意思。</p>
+  <table class="tbl compact">
+    <thead><tr><th>不承诺</th><th>实际是什么</th><th>对用户怎么说</th></tr></thead>
     <tbody>
-      <tr><td>叙事任务</td><td>把「要自己部署」这件事从负担翻译成所有权。</td></tr>
-      <tr><td>内容构成</td><td>一句主标 + 三条承诺（每条一行，不展开）+ 架构图（<code>octop-architecture.svg</code>，可点击放大）+ 一句收尾。没有按钮，没有步骤。</td></tr>
-      <tr><td>文案方向</td><td>主标：<strong>数据不在我们手上，因为服务器是你的</strong>。<br />三条：<em>不做遥测</em>／<em>会话真值与长期记忆留在你的服务器</em>／<em>第三方账号凭据不进手机</em>。<br />收尾：这不是一个你租来的助手，<strong>是一个你养在自己机器上的</strong>。<br />次 CTA 文字链：它是怎么跑的 → <code>/how-it-works#architecture</code></td></tr>
-      <tr><td>视觉要求</td><td>与前后场景区块区分：区块底色换成浅灰（<code>#F5F6F8</code>），不加插画，不加装饰图形，靠留白与架构图承担重量。</td></tr>
-      <tr><td>反例</td><td>不写「安全可靠」「企业级」这类形容词；不写「私有化部署方案咨询」；不放「联系我们」。</td></tr>
+      <tr><td>「一句话就能装好」</td><td>Octop 有图形安装包与初始向导，但仍要在一台电脑上完成安装、建管理员、填模型，再让手机连上</td><td>「大概十几分钟，第一次要跟着说明走一遍」</td></tr>
+      <tr><td>「绝对安全 / 完全安全」</td><td>数据不经过我们，但安全取决于你的设备、系统更新、密码强度、是否备份、有没有把端口暴露到公网</td><td>「数据不经过我们；剩下的取决于你怎么用这台机器」</td></tr>
+      <tr><td>「在哪都能用」</td><td>同一个 Wi-Fi 下直接可用；在外网使用还要配 https 网址或内网穿透</td><td>「在家就能用；要在外面用，得多配一步」</td></tr>
+      <tr><td>「AI 助手能替你装完」</td><td>豆包 / CodeBuddy / WorkBuddy 这类助手可以带你做、解释报错，但不能替你在这台机器上授权与确认</td><td>「可以让它陪你装，动手的还是你」</td></tr>
+      <tr><td>「iPhone 也能用」</td><td>目前只有 Android 客户端</td><td>「现在只有 Android」</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="private-home">7.2 首页的两个区块</h3>
+  <table class="tbl spec">
+    <thead><tr><th colspan="2">B10 · 它就住在你家一台电脑上（情感位）</th></tr></thead>
+    <tbody>
+      <tr><td>叙事任务</td><td>把「要自己装」从负担翻译成所有权与安心。</td></tr>
+      <tr><td>内容构成</td><td>一句主标 + 三条生活化承诺（每条一行，不展开）+ 一张生活场景照或架构图（可点击放大）+ 一句收尾。没有按钮、没有步骤、没有命令。</td></tr>
+      <tr><td>文案方向</td><td>主标：<strong>它不是长在云上，是住在你家</strong>。<br />三条：<em>一台闲着的 Mac mini 或旧笔记本就够</em>／<em>日程、聊天和记忆都存在那台机器里</em>／<em>中间没有一台我们的服务器</em>。<br />收尾：<strong>你把它请进门，它就是你家里的一台电器。</strong><br />文字链：它是怎么跑的 → <code>/how-it-works#architecture</code></td></tr>
+      <tr><td>视觉要求</td><td>与前后场景区块区分：底色换浅灰（<code>#F5F6F8</code>）；主视觉优先用<strong>生活场景照</strong>（书桌上一台 Mac mini + 一部手机），架构图降为可点开的次级链接。</td></tr>
+      <tr><td>反例</td><td>不写「安全可靠」「企业级」「私有化部署」；不写「我们自己也不看你的数据」这类无法自证的表述；不放「联系我们」。</td></tr>
     </tbody>
   </table>
   <table class="tbl spec">
-    <thead><tr><th colspan="2">B11 · 把它装起来（工程位）</th></tr></thead>
+    <thead><tr><th colspan="2">B11 · 怎么把它装上（工程位）</th></tr></thead>
     <tbody>
-      <tr><td>叙事任务</td><td>给出可行性与代价，同时把不合适的用户挡在下载之前。</td></tr>
-      <tr><td>内容构成</td><td>① 三步清单（编号 1/2/3，每步一行）；② 「需要什么」表（4 行：Android 版本 / 服务端 / 反向代理 / 首次配置）；③ 劝退句；④ 双 CTA。</td></tr>
-      <tr><td>文案方向</td><td>标题：<strong>开始之前，先确认三件事</strong>。<br />① 一台 Android 8.0 以上的手机 ② 一个 HTTPS 可访问的服务端（必须部署在域名根路径）③ 能改 nginx 的人（WebSocket 与 SSE 必须放过）。<br />劝退：<strong>如果你想要的是装上就能用，这个版本还不适合你。</strong><br />按钮：查看部署文档（主）/ 下载 APK（次）</td></tr>
+      <tr><td>叙事任务</td><td>给出可行性与代价，同时把不合适的人挡在下载之前。</td></tr>
+      <tr><td>内容构成</td><td>① 三步（找一台电脑 / 装上 Octop / 手机连上），每步一行；② 两档用法（只在家 / 出门也要）；③ AI 陪读说明；④ 劝退句；⑤ 双 CTA。</td></tr>
+      <tr><td>文案方向</td><td>标题：<strong>三步，它就住下了</strong>。<br />① 找一台能长期开着的电脑——Mac mini、旧笔记本、NAS 都行 ② 装上 Octop（有图形安装包，不必敲命令）③ 手机装上灵绒，填上那台机器的地址。<br /><strong>只在家用</strong>：同一个 Wi-Fi 就行。<strong>出门也要用</strong>：再给它配一个网址。<br /><strong>怕麻烦</strong>：可以把安装说明丢给豆包、CodeBuddy、WorkBuddy 这类助手，让它带你一步步做、帮你读报错；动手和授权还是你。<br />劝退：<strong>不想在家里留一台电脑，或者你用 iPhone，现在不用往下看。</strong></td></tr>
       <tr><td>视觉要求</td><td>三步用细线连接的数字列表，不用图标卡片；劝退句单独一行、字号不小于正文、颜色用正文灰而非浅灰（不能靠弱化来「藏」它）。</td></tr>
-      <tr><td>反例</td><td>不写「五分钟搞定」；不省略「域名根路径」这个高频失败点；不把劝退句做成小字脚注。</td></tr>
+      <tr><td>反例</td><td>不写「五分钟搞定」「零配置」「一键部署」；不把「出门也能用」写成默认能力；不把劝退句做成小字脚注。</td></tr>
     </tbody>
   </table>
 
@@ -860,27 +897,27 @@
   <table class="tbl">
     <thead><tr><th class="n">#</th><th>区块</th><th>内容与呈现</th><th>文案方向</th></tr></thead>
     <tbody>
-      <tr><td class="n">P1</td><td>页头</td><td>一句主标 + 一句现状说明 + 右侧「当前版本 v4.0.0 / MIT」</td><td><strong>把它装到你自己的服务器上</strong>。约 10 分钟能跑通，前提是你能改 nginx。</td></tr>
-      <tr><td class="n">P2</td><td>为什么自托管</td><td>三条，与 B10 呼应但不重复文案</td><td>你的数据、你的机器、你的备份策略。没有遥测，也没有我们这边的账号。</td></tr>
-      <tr><td class="n">P3</td><td>需要什么</td><td>表格：Android 版本 / 服务端（HTTPS、公网、域名根路径）/ 反向代理（WebSocket、SSE）/ Agent 模式（<code>craft</code>）</td><td>四条硬性条件，缺一条都跑不起来。</td></tr>
-      <tr><td class="n">P4</td><td>安装五步</td><td>① 部署 Octop 服务端 ② 配置 nginx（含复制按钮的完整片段）③ 安装服务端补丁（8–10 个脚本，按顺序，注明幂等）④ 设置 <code>conversation_mode=craft</code> ⑤ 下载 APK 并填入实例地址</td><td>每一步给一条「怎么判断这步成功了」。</td></tr>
-      <tr><td class="n">P5</td><td>nginx 片段</td><td><strong>等宽代码块 + 右上角复制按钮</strong>；内容含 <code>map $http_upgrade</code>、<code>proxy_set_header Upgrade</code>、<code>proxy_buffering off</code>、<code>proxy_read_timeout 3600s</code>、<code>client_max_body_size 512m</code></td><td>缺 <code>proxy_buffering off</code> 的典型症状：流式输出卡住后一次性刷出。</td></tr>
-      <tr><td class="n">P6</td><td>Router 配置表</td><td>6 个开关与默认值（worker_dispatch / budget.mode / butler.mode / butler.agent_id / butler.experts / side_effect_writes），标明默认值都偏保守</td><td>默认全部关闭或影子模式，请先在小范围 Agent 上验证再打开。</td></tr>
-      <tr><td class="n">P7</td><td>安全与权限 <span class="badge new">#security</span></td><td>数据流向 + 凭据边界 + 权限表（12 项，标必需 / 可选 / 特殊权限）+ 健康数据边界</td><td>每一项权限单独授权、单独断开；拒绝后不会显示已连接。</td></tr>
-      <tr><td class="n">P8</td><td>装不上怎么办</td><td>四种高频失败：DNS 解析 / TLS 证书 / 不是 Octop 实例 / 部署在子路径（如 <code>/octop</code>）。每条给出症状与处理</td><td>先对照症状，再看日志。</td></tr>
-      <tr><td class="n">P9</td><td>收口</td><td>下载 APK + 更新日志 + GitHub</td><td>装好了，就可以把它当成你机器上的一部分。</td></tr>
+      <tr><td class="n">P1</td><td>页头</td><td>一句主标 + 一句时间预期 + 两个并列入口按钮：<strong>下载图形安装包</strong>（推荐）/ <strong>用命令行装</strong></td><td><strong>把它装到你自己的机器上</strong>。第一次大概十几分钟，跟着说明走一遍就好。</td></tr>
+      <tr><td class="n">P2</td><td>为什么放在自己家</td><td>三条，与 B10 呼应但不重复文案</td><td>东西都在你那台机器上：能备份、能搬走、想停就停。</td></tr>
+      <tr><td class="n">P3</td><td>先选一台机器</td><td>表格：Mac mini / 旧笔记本 / NAS / 常开的台式机；每行写「适不适合、要注意什么」；性能一栏按 Octop 文档口径写「普通多核 CPU + 数 GB 内存，磁盘放得下数据库与文件」</td><td>不需要买新机器，家里闲着的就行。</td></tr>
+      <tr><td class="n">P4</td><td>装法 A：图形安装包</td><td>五步配图：下载对应平台安装包 → 安装并打开 → 按向导建管理员与密码 → 填模型服务商 → 打开本机地址看到控制台</td><td>不用敲命令，和装普通软件一样。</td></tr>
+      <tr><td class="n">P5</td><td>装法 B：命令行</td><td>可复制的三行：安装脚本（macOS/Linux，Windows 给 PowerShell 版）→ <code>octop init</code> → <code>octop run</code>；另给 <code>octop service start</code>（注册为系统服务，开机自启）</td><td>愿意用命令行的，三行就够。</td></tr>
+      <tr><td class="n">P6</td><td>让手机连上</td><td>两档并排：<strong>只在家</strong>（同一 Wi-Fi + 连接页打开「允许明文 HTTP」）／<strong>出门也要</strong>（https 网址：Octop 内置 Let's Encrypt 申请，或自签证书 + 内网穿透）；附地址填写说明（自动补 <code>https://</code>、去尾部 <code>/</code>、必须根路径）</td><td>先在家里跑通，再考虑要不要在外面用。</td></tr>
+      <tr><td class="n">P7</td><td>安全与权限 <span class="badge new">#security</span></td><td>数据流向图 + 凭据边界 + 权限表（12 项，标必需 / 可选 / 特殊权限）+ <strong>「我们不承诺什么」原样搬入</strong> + 建议清单（开系统自动更新、别把端口直接暴露公网、定期备份 <code>~/.octop/</code>）</td><td>数据不经过我们；这台机器的安全，靠我们一起守住。</td></tr>
+      <tr><td class="n">P8</td><td>装不上怎么办</td><td>四类高频失败：手机找不到那台机器的地址 / 浏览器提示证书不受信任 / 端口被别的程序占用 / 填了子路径（如 <code>/octop</code>）。每条给症状 + 处理</td><td>先对症状，再看日志。</td></tr>
+      <tr><td class="n">P9</td><td>进阶（默认折叠）</td><td>nginx 片段（含复制按钮）、Router 配置表（6 个开关与默认值）、8–10 个服务端补丁的安装顺序（幂等）、Docker 与 NAS 部署入口</td><td>给愿意折腾的人：nginx、配置项、补丁顺序都在这里。</td></tr>
     </tbody>
   </table>
-  <p>呈现要求：全页左侧固定锚点导航（为什么 / 需要什么 / 安装 / nginx / 配置 / 安全 / 排查），代码块横向可滚动且不换行折行错位；所有命令行可一键复制。</p>
+  <p>呈现要求：左侧固定锚点导航（为什么 / 选机器 / 图形安装 / 命令行 / 连手机 / 安全 / 排查 / 进阶）；所有命令与配置可一键复制；<strong>进阶区块默认折叠</strong>——普通用户读不到 nginx，也能顺利装完。</p>
 
   <h3 id="download">7.4 <code>/download</code> 页面需求</h3>
   <table class="tbl spec">
     <tbody>
-      <tr><td>页面目标</td><td>承接所有下载入口，把「装之前要知道的事」一次性说清，减少装完骂人的比例。</td></tr>
-      <tr><td>区块顺序</td><td>① 页头（版本 v4.0.0 + 更新时间 + 文件大小 + SHA256）<br />② 平台矩阵：<strong>Android 8.0+ 可用</strong>；iOS 标注「暂无客户端」；macOS / Windows 标注「暂无桌面端」——不再出现桌面陪伴精灵<br />③ 三段前置条件（服务端 / 根路径 / nginx）<br />④ 安装四步（下载 → 允许未知来源 → 填实例地址 → 连接并登录，附地址规范化说明：自动补 <code>https://</code>、去尾部 <code>/</code>）<br />⑤ 首次连接失败排查（四类）<br />⑥ 来源与校验（GitHub Release 为唯一来源；若有镜像，标注「同一版本，校验值一致」）</td></tr>
-      <tr><td>文案方向</td><td>主标：<strong>下载灵绒个人助理</strong>。副标：这是一个客户端，它需要先有一个服务端。<br />前置条件区块标题：<strong>在你点下载之前</strong>。</td></tr>
-      <tr><td>CTA</td><td>主：下载 APK（Android）｜次：我还没有服务端 → <code>/self-host</code>｜页尾：更新日志 / 帮助</td></tr>
-      <tr><td>验收要点</td><td>下载按钮<strong>位于三段前置条件之后</strong>；平台矩阵中不出现任何桌面端可下载项；SHA256 与实际文件一致；无 JS 也能看到前置条件（服务端渲染或静态文本）。</td></tr>
+      <tr><td>页面目标</td><td>承接所有下载入口，把「装之前要知道的事」一次说清，减少装完骂人的比例。</td></tr>
+      <tr><td>区块顺序</td><td>① 页头（版本 v4.0.0 + 更新时间 + 文件大小 + SHA256）<br />② 平台矩阵：<strong>Android 8.0+ 可用</strong>；iOS 标注「暂无客户端」；不出现任何桌面端下载项<br />③ 两档前置条件：<strong>先有一台装好 Octop 的电脑</strong>——只在家用，同一 Wi-Fi 即可；出门要用，还需一个 https 网址<br />④ 安装四步（下载 → 允许安装未知来源 → 填那台机器的地址 → 连接并登录；地址会自动补 <code>https://</code>、去掉尾部 <code>/</code>，必须根路径）<br />⑤ 首次连接失败排查（四类）<br />⑥ 来源与校验（GitHub Release 为唯一来源；若有镜像，标注「同一版本，校验值一致」）</td></tr>
+      <tr><td>文案方向</td><td>主标：<strong>下载灵绒个人助理</strong>。副标：它是一个客户端，得先有个家——那台装好助理的电脑。<br />前置条件区块标题：<strong>在你点下载之前</strong>。</td></tr>
+      <tr><td>CTA</td><td>主：下载 APK（Android）｜次：我还没装那台电脑 → <code>/self-host</code>｜页尾：更新日志 / 帮助</td></tr>
+      <tr><td>验收要点</td><td>下载按钮<strong>位于两档前置条件之后</strong>；平台矩阵中不出现任何桌面端可下载项；页面出现「我们不承诺什么」里的安全与联网两条；SHA256 与实际文件一致；无 JS 也能看到前置条件。</td></tr>
     </tbody>
   </table>
 </section>
@@ -892,18 +929,18 @@
   <table class="tbl">
     <thead><tr><th>页面 / 区块</th><th>主 CTA</th><th>次 CTA</th><th>理由</th></tr></thead>
     <tbody>
-      <tr><td>全局导航</td><td>下载（下拉：APK / 部署文档）</td><td>GitHub</td><td>任何位置都能转化，且两个选项对应两类人</td></tr>
-      <tr><td>B1 Hero</td><td>下载 Android 版</td><td>看它怎么做到的</td><td>此处不推部署文档：先给价值，门槛后置</td></tr>
+      <tr><td>全局导航</td><td>下载（下拉：APK / 怎么装）</td><td>GitHub</td><td>任何位置都能转化，且两个选项对应两类人</td></tr>
+      <tr><td>B1 Hero</td><td>下载 Android 版</td><td>看它怎么做到的</td><td>此处不推怎么装：先给价值，门槛后置</td></tr>
       <tr><td>B3–B8 场景</td><td>文字链「进入场景详情」</td><td>—</td><td>场景中间不放大按钮，避免打断阅读节奏</td></tr>
       <tr><td>B9 机制摘要</td><td>读完整机制</td><td>—</td><td>认知刚建立，适合深读</td></tr>
-      <tr><td>B10 服务器是你的</td><td>它是怎么跑的（文字链）</td><td>—</td><td>情感位不放下载按钮，避免削弱「归属感」语气</td></tr>
-      <tr><td>B11 把它装起来</td><td>查看部署文档</td><td>下载 APK</td><td>顺序反转：先确认可行性</td></tr>
-      <tr><td>B12 / 页脚</td><td>下载 Android 版</td><td>部署文档 / 更新日志</td><td>收口</td></tr>
+      <tr><td>B10 它就住在你家</td><td>它是怎么跑的（文字链）</td><td>—</td><td>情感位不放下载按钮，避免削弱「这是你家的东西」语气</td></tr>
+      <tr><td>B11 怎么把它装上</td><td>怎么装</td><td>下载 Android 版</td><td>顺序反转：先确认装得上，再下载客户端</td></tr>
+      <tr><td>B12 / 页脚</td><td>下载 Android 版</td><td>怎么装 / 更新日志</td><td>收口</td></tr>
       <tr><td><code>/scenarios/*</code></td><td>下载 Android 版</td><td>下一个场景 →</td><td>详情页用「下一个场景」维持连续阅读</td></tr>
-      <tr><td><code>/how-it-works</code></td><td>下载 Android 版</td><td>读部署要求</td><td>验证完给行动</td></tr>
-      <tr><td><code>/self-host</code></td><td>复制 nginx 配置</td><td>下载 APK</td><td>此页的「转化」是复制成功，不是下载</td></tr>
-      <tr><td><code>/download</code></td><td>下载 APK</td><td>我还没有服务端</td><td>兜住没准备好的人</td></tr>
-      <tr><td><code>/docs</code>、<code>/changelog</code></td><td>下载 Android 版</td><td>部署文档</td><td>兜底转化</td></tr>
+      <tr><td><code>/how-it-works</code></td><td>下载 Android 版</td><td>读怎么装</td><td>验证完给行动</td></tr>
+      <tr><td><code>/self-host</code></td><td>下载图形安装包</td><td>用命令行装</td><td>此页的「转化」是开始安装，不是下载客户端</td></tr>
+      <tr><td><code>/download</code></td><td>下载 APK</td><td>我还没装那台电脑</td><td>兜住没准备好的人</td></tr>
+      <tr><td><code>/docs</code>、<code>/changelog</code></td><td>下载 Android 版</td><td>怎么装</td><td>兜底转化</td></tr>
     </tbody>
   </table>
 
@@ -911,7 +948,7 @@
   <div class="quote">
     <strong>情感与场景</strong>（B1–B8）→ <strong>机制可信</strong>（B9 / <code>/how-it-works</code>）→ <strong>归属感</strong>（B10）→ <strong>可行性</strong>（B11 / <code>/self-host</code>）→ <strong>行动</strong>（<code>/download</code>）→ <strong>留存</strong>（<code>/changelog</code>、<code>/docs</code>、GitHub）
   </div>
-  <p>核心原则：<strong>把失败原因暴露在下载动作之前。</strong>灵绒最大的风险不是没人下载，而是装了 APK 才发现没有服务器。所以在 B11 与 <code>/download</code> 用正常语气写明「做不到就别装」——对开源项目来说，这比多几个无效下载更重要。</p>
+  <p>核心原则：<strong>把失败原因暴露在下载动作之前。</strong>最大的风险不是没人下载，而是装了 App 才发现家里没有一台装好助理的电脑。所以在 B11 与 <code>/download</code> 用正常语气写明「做不到就别装」——对这类产品来说，这比多几个无效下载更重要。</p>
 
   <h3>8.3 移动端</h3>
   <ul>
@@ -919,7 +956,7 @@
     <li>双 CTA 纵向堆叠、整宽，主 CTA 在上。</li>
     <li>场景三段式按 4.3 的纵向顺序；截图可点开大图（弹层支持双指缩放）。</li>
     <li>B2 时间线索引改为可横向滑动，当前项高亮。</li>
-    <li>导航抽屉内固定「下载 Android 版」+ 次级「部署文档」。</li>
+    <li>导航抽屉内固定「下载 Android 版」+ 次级「怎么装」。</li>
   </ul>
 </section>
 
@@ -1019,7 +1056,7 @@
 
 export const REQUIREMENTS = [
   'Android 8.0 及以上',
-  '一个 HTTPS 可访问的服务端（必须部署在域名根路径）',
+  '一台装好 Octop 的电脑（同一个 Wi-Fi 就能用；要在外面用，还需要一个 https 网址）',
   '能改 nginx 的人（WebSocket 与 SSE 必须放过）',
 ];</code></pre>
   <p><code>src/data/scenarios.ts</code>：</p>
@@ -1062,10 +1099,10 @@ export const REQUIREMENTS = [
     <tbody>
       <tr><td class="n">AC-P1-09</td><td>首页 12 个区块齐全、顺序与 4.2 一致</td><td>对照清单逐块核对</td></tr>
       <tr><td class="n">AC-P1-10</td><td>导航「场景」下拉包含总览 + 六个场景；「私有部署」在一级</td><td>展开导航核对</td></tr>
-      <tr><td class="n">AC-P1-11</td><td>导航「下载」在任意页面、任意滚动位置可见可点，展开两项（APK / 部署文档）</td><td>桌面与移动端各验一次</td></tr>
+      <tr><td class="n">AC-P1-11</td><td>导航「下载」在任意页面、任意滚动位置可见可点，展开两项（APK / 怎么装）</td><td>桌面与移动端各验一次</td></tr>
       <tr><td class="n">AC-P1-12</td><td>B2 时间线索引点击后滚动到对应场景区块，且导航高亮同步更新</td><td>逐个点击 6 个时刻</td></tr>
       <tr><td class="n">AC-P1-13</td><td>旧路径 <code>/updates</code>、<code>/help</code> 仍可访问（301 到 <code>/changelog</code>、<code>/docs</code>）</td><td>直接访问两条旧 URL，检查状态码与落点</td></tr>
-      <tr><td class="n">AC-P1-14</td><td><strong>部署信息顺序正确</strong>：B1–B9 内不含部署词汇；B10 不含操作步骤；B11 是首个操作区块且紧跟下载 CTA</td><td>检索 B1–B9 区域的 <code>nginx|补丁|安装|conversation_mode|proxy_buffering</code>，命中数 0；人工核对 B10/B11</td></tr>
+      <tr><td class="n">AC-P1-14</td><td><strong>顺序正确</strong>：B1–B9 内不含安装与技术词汇；B10 不含操作步骤；B11 是首个讲「怎么装」的区块且紧跟下载 CTA</td><td>检索 B1–B9 区域的 <code>安装|部署|服务端|服务器|nginx|端口|补丁|Router|Worker|token|幂等|SSE|WebSocket</code>，命中数 0；人工核对 B10/B11</td></tr>
     </tbody>
   </table>
 
@@ -1086,10 +1123,10 @@ export const REQUIREMENTS = [
     <thead><tr><th class="n">ID</th><th>验收项</th><th>判定方式</th></tr></thead>
     <tbody>
       <tr><td class="n">AC-P1-20</td><td>Hero 主 CTA 为「下载 Android 版」，次 CTA 为「看它怎么做到的」，均无死链</td><td>点击验证</td></tr>
-      <tr><td class="n">AC-P1-21</td><td><code>/download</code> 的下载按钮位于三段前置条件之后；页面出现「在你点下载之前」</td><td>滚动顺序核对</td></tr>
+      <tr><td class="n">AC-P1-21</td><td><code>/download</code> 的下载按钮位于两档前置条件之后；页面出现「在你点下载之前」</td><td>滚动顺序核对</td></tr>
       <tr><td class="n">AC-P1-22</td><td><code>/download</code> 平台矩阵中无任何桌面端下载项；iOS 标「暂无客户端」</td><td>逐项核对</td></tr>
-      <tr><td class="n">AC-P1-23</td><td><code>/self-host</code> 的 nginx 片段可一键复制，且包含 <code>Upgrade</code>、<code>proxy_buffering off</code>、<code>proxy_read_timeout</code>、<code>client_max_body_size</code></td><td>点击复制→粘贴比对四项</td></tr>
-      <tr><td class="n">AC-P1-24</td><td><code>/self-host</code> 的排查区块覆盖 DNS / TLS / 非 Octop / 子路径四种失败</td><td>逐条核对</td></tr>
+      <tr><td class="n">AC-P1-23</td><td><code>/self-host</code> 同时提供「图形安装包」与「命令行」两条路径；nginx 片段与补丁顺序收在默认折叠的进阶区</td><td>打开页面看首屏是否有两个入口；确认进阶区默认收起</td></tr>
+      <tr><td class="n">AC-P1-24</td><td><code>/self-host</code> 的排查区块覆盖四类：找不到那台机器的地址 / 证书不受信任 / 端口被占 / 填了子路径</td><td>逐条核对</td></tr>
     </tbody>
   </table>
 
@@ -1106,11 +1143,23 @@ export const REQUIREMENTS = [
       <tr><td class="n">AC-P1-31</td><td><code>npm run build</code>、<code>npm run lint</code> 全绿；Docker 内任意深链刷新不 404</td><td>本地 + 容器各跑一次</td></tr>
     </tbody>
   </table>
+
+  <h3>F 面向普通用户的口径（v3 新增）</h3>
+  <table class="tbl">
+    <thead><tr><th class="n">ID</th><th>验收项</th><th>判定方式</th></tr></thead>
+    <tbody>
+      <tr><td class="n">AC-P1-32</td><td>首页 B1–B11 不出现技术名词：「服务端」「Router」「Worker」「token」「幂等」「MCP」「SSE」「WebSocket」「nginx」命中数均为 0</td><td>逐词检索首页渲染文本</td></tr>
+      <tr><td class="n">AC-P1-33</td><td>B10 至少出现一个具体设备举例（Mac mini / 旧笔记本 / NAS），且出现「中间没有一台我们的服务器」的等价表述</td><td>文本检索 + 人工核对</td></tr>
+      <tr><td class="n">AC-P1-34</td><td>全站不出现绝对化安全承诺：「绝对安全」「完全安全」「100% 安全」「万无一失」命中数 0；<code>/self-host</code> 与 <code>/download</code> 均含「我们不承诺什么」的安全与联网两条</td><td>检索四个词；打开两页核对</td></tr>
+      <tr><td class="n">AC-P1-35</td><td>B11 同时出现「只在家用」与「出门也要用」两档，且不出现「一键」「零配置」「五分钟」「几分钟搞定」</td><td>文本检索 + 人工核对</td></tr>
+      <tr><td class="n">AC-P1-36</td><td>AI 助手辅助的表述包含边界（陪你装 / 动手和授权还是你），并给出至少两个工具举例</td><td>人工核对 B11 文案</td></tr>
+    </tbody>
+  </table>
 </section>
 
 <section id="open">
   <h2 class="sec"><span class="num">12</span>待确认事项</h2>
-  <p class="sec-sub">D1 已定；下列 9 项需在开工前确认。</p>
+  <p class="sec-sub">D1 已定；下列 11 项需在开工前确认（D11、D12 为 v3 新增）。</p>
   <table class="tbl">
     <thead><tr><th class="n">ID</th><th>问题</th><th>选项 / 影响</th><th>我的建议</th></tr></thead>
     <tbody>
@@ -1124,6 +1173,8 @@ export const REQUIREMENTS = [
       <tr><td class="n">D8</td><td>场景 slug 与命名</td><td><code>morning/plan/approve/waiting/checkin/review</code> 是否定稿；上线后改名需 301</td><td>按本稿定稿，语义直白、便于分享</td></tr>
       <tr><td class="n">D9</td><td>旧站历史内容处理</td><td><code>/changelog</code> 是否保留桌面端的 v2.x / v3.x 历史条目；<code>/docs</code> 里桌面端文档是否删除</td><td>历史条目保留并标注「桌面端时期」，文档全部删除——避免新用户误读</td></tr>
       <tr><td class="n">D10</td><td>品牌视觉基调</td><td>现站 Logo 用蓝紫渐变，小元用单一品牌蓝。是否统一为单一主色</td><td>统一为单一主色（建议沿用 Logo 蓝），紫渐变仅留在 Logo 本体</td></tr>
+      <tr><td class="n">D11</td><td><strong>「在家用同一 Wi-Fi + 允许明文 HTTP」是否作为对外主推路径</strong></td><td>A 作为主推（普通人最容易跑通）｜B 只在文档里提，首页不写。影响 B11 与 <code>/download</code> 的前置条件写法</td><td>A。但需产品侧确认该开关的文案与安全提示足够清楚</td></tr>
+      <tr><td class="n">D12</td><td><strong>Octop 图形安装包的下载地址与版本由谁维护</strong></td><td>直接用 Octop 官方 Releases｜或由我们提供一个国内可达的镜像页。影响 P4 与 B11 的可点击路径</td><td>先链官方 Releases；若国内下载体验差，再补镜像并与 Octop 版本对齐</td></tr>
     </tbody>
   </table>
 </section>
@@ -1142,7 +1193,7 @@ export const REQUIREMENTS = [
 </section>
 
 <footer class="doc">
-  <p>灵绒个人助理 · 官网改版方案 v2 · 2026-12-31 · 本文档只含调研与方案，未改动任何业务代码。</p>
+  <p>灵绒个人助理 · 官网改版方案 v3 · 2026-12-31 · 面向普通用户重写，只含调研与方案，未改动任何业务代码。</p>
 </footer>
 
 </main>
