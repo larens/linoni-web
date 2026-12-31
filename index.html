@@ -10,7 +10,28 @@
       name="description"
       content="灵绒个人助理：说一句目标，它先给计划、动手前先问你，做完把结果送回同一条时间线。装在你家一台闲置的电脑上，日程、任务和记忆都留在那台机器里。Android 可用。"
     />
-    <meta name="theme-color" content="#1B61BD" />
+    <meta name="theme-color" content="#FBFAF7" />
+    <meta name="color-scheme" content="light" />
+
+    <!-- 首屏静帧承担 LCP：桌面端与视频同一帧，窄屏用办公桌版；两档用 media 分开预加载 -->
+    <link
+      rel="preload"
+      as="image"
+      media="(min-width: 981px)"
+      href="/assets/hero/hero-poster_1920x960.jpg"
+      imagesrcset="/assets/hero/hero-poster_1280x640.jpg 1280w, /assets/hero/hero-poster_1920x960.jpg 1920w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      media="(max-width: 980px)"
+      href="/assets/hero/hero-desk_1920x960.jpg"
+      imagesrcset="/assets/hero/hero-desk_1280x640.jpg 1280w, /assets/hero/hero-desk_1920x960.jpg 1920w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="灵绒个人助理" />

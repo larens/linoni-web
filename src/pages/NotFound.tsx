@@ -3,32 +3,21 @@ import { Link } from 'react-router-dom';
 
 const NotFound: React.FC = () => {
   return (
-    <div className="bg-white pb-24 pt-32 md:pt-40">
-      <div className="mx-auto max-w-shell px-6">
-        <p className="font-mono text-[13px] text-ink-3">404</p>
-        <h1 className="mt-3 text-[28px] font-bold tracking-tight text-ink md:text-[34px]">
-          这一页不在了
-        </h1>
-        <p className="mt-3 text-[15px] leading-7 text-ink-2">
+    <div className="bg-paper pb-24 pt-[120px]">
+      <div className="shell">
+        <p className="font-mono text-tag text-ink-3">404</p>
+        <h1 className="serif mt-3 text-page text-ink">这一页不在了</h1>
+        <p className="mt-4 max-w-[34em] text-b text-ink-2">
           可能是地址改了。下面三个地方能接着走。
         </p>
-        <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-full bg-ink px-6 py-3 text-[15px] font-medium text-white"
-          >
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <Link to="/" className="btn btn-primary w-full sm:w-auto">
             回首页
           </Link>
-          <Link
-            to="/download"
-            className="inline-flex items-center justify-center rounded-full border border-line px-6 py-3 text-[15px] font-medium text-ink-2"
-          >
+          <Link to="/download" className="btn btn-ghost w-full sm:w-auto">
             下载
           </Link>
-          <Link
-            to="/docs"
-            className="inline-flex items-center justify-center rounded-full border border-line px-6 py-3 text-[15px] font-medium text-ink-2"
-          >
+          <Link to="/docs" className="btn btn-ghost w-full sm:w-auto">
             帮助中心
           </Link>
         </div>

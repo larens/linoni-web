@@ -42,6 +42,7 @@ const categoryCards = [
   },
 ];
 
+// 这一页靠 state 切换文档，入场动效只在路由变化时重跑，所以不加 reveal。
 const DocsPage: React.FC = () => {
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -66,20 +67,20 @@ const DocsPage: React.FC = () => {
   const renderSidebar = () => (
     <div className="hidden w-56 flex-shrink-0 lg:block">
       <div className="sticky top-24">
-        <p className="mb-3 flex items-center gap-2 text-[13px] font-medium text-ink">
+        <p className="mb-4 flex items-center gap-2 text-s font-medium text-ink">
           <BookOpen size={15} /> 文档目录
         </p>
-        <ul className="space-y-3">
+        <ul className="grid gap-5">
           {Object.entries(docsByCategory).map(([category, docs]) => (
             <li key={category}>
-              <p className="mb-1 px-2 text-[11px] uppercase tracking-wide text-ink-3">{category}</p>
-              <ul className="space-y-0.5">
+              <p className="mb-2 px-2 text-xs tracking-[0.08em] text-ink-4">{category}</p>
+              <ul className="grid gap-0.5">
                 {docs.map((doc) => (
                   <li key={doc.id}>
                     <button
                       type="button"
                       onClick={() => handleDocClick(doc.id)}
-                      className={`w-full rounded px-2 py-1.5 text-left text-[13px] transition-colors hover:bg-canvas ${
+                      className={`w-full rounded-tag px-2 py-1.5 text-left text-s transition-colors hover:bg-paper-2 ${
                         selectedDocId === doc.id ? 'text-brand' : 'text-ink-2'
                       }`}
                     >
@@ -93,14 +94,20 @@ const DocsPage: React.FC = () => {
         </ul>
 
         <div className="mt-6 border-t border-line pt-4">
-          <ul className="space-y-1 text-[13px]">
+          <ul className="grid gap-0.5 text-s">
             <li>
-              <Link to="/changelog" className="block rounded px-2 py-1.5 text-ink-2 hover:bg-canvas">
+              <Link
+                to="/changelog"
+                className="block rounded-tag px-2 py-1.5 text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink"
+              >
                 更新日志
               </Link>
             </li>
             <li>
-              <Link to="/self-host" className="block rounded px-2 py-1.5 text-ink-2 hover:bg-canvas">
+              <Link
+                to="/self-host"
+                className="block rounded-tag px-2 py-1.5 text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink"
+              >
                 私有部署
               </Link>
             </li>
@@ -109,7 +116,7 @@ const DocsPage: React.FC = () => {
                 href={RELEASE.repo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block rounded px-2 py-1.5 text-ink-2 hover:bg-canvas"
+                className="block rounded-tag px-2 py-1.5 text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink"
               >
                 GitHub 仓库
               </a>
@@ -122,13 +129,13 @@ const DocsPage: React.FC = () => {
 
   const renderDashboard = () => (
     <div>
-      <h1 className="text-[28px] font-bold tracking-tight text-ink md:text-[34px]">帮助中心</h1>
-      <p className="mt-3 max-w-[620px] text-[15px] leading-7 text-ink-2">
+      <h1 className="serif text-page text-ink">帮助中心</h1>
+      <p className="mt-4 max-w-[620px] text-b text-ink-2">
         安装、连接、审批与记忆的说明都在这里。找不到答案时，去 GitHub 提一个 issue。
       </p>
 
-      <div className="relative mt-7 max-w-xl">
-        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center">
+      <div className="relative mt-8 max-w-xl">
+        <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center">
           <Search size={16} className="text-ink-3" />
         </span>
         <input
@@ -136,12 +143,12 @@ const DocsPage: React.FC = () => {
           value={searchQuery}
           onChange={(event) => setSearchQuery(event.target.value)}
           placeholder="搜索文档（例如：地址怎么填）"
-          className="w-full rounded-xl border border-line bg-canvas py-3 pl-9 pr-3 text-[14px] text-ink placeholder:text-ink-3 focus:border-brand focus:bg-white focus:outline-none"
+          className="h-12 w-full rounded-btn bg-paper-2 pl-11 pr-4 text-b text-ink transition-colors placeholder:text-ink-3 focus:bg-white"
         />
       </div>
 
       {searchQuery && (
-        <div className="mt-3 max-w-xl overflow-hidden rounded-xl border border-line bg-white">
+        <div className="mt-3 max-w-xl overflow-hidden rounded-card bg-white shadow-sh2">
           {filteredDocs.length > 0 ? (
             <ul>
               {filteredDocs.map((doc) => (
@@ -149,54 +156,52 @@ const DocsPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleDocClick(doc.id)}
-                    className="w-full border-b border-line px-4 py-3 text-left last:border-b-0 hover:bg-canvas"
+                    className="w-full border-b border-line px-5 py-3 text-left transition-colors last:border-b-0 hover:bg-paper-2"
                   >
-                    <span className="block text-[12px] text-brand">{doc.category}</span>
-                    <span className="block text-[14px] font-medium text-ink">{doc.title}</span>
+                    <span className="block text-tag text-brand">{doc.category}</span>
+                    <span className="mt-0.5 block text-b font-medium text-ink">{doc.title}</span>
                   </button>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="px-4 py-6 text-center text-[13px] text-ink-3">没有找到相关文档</p>
+            <p className="px-5 py-8 text-center text-s text-ink-3">没有找到相关文档</p>
           )}
         </div>
       )}
 
-      <div className="mt-10 grid gap-3 md:grid-cols-2">
+      <div className="mt-12 grid gap-4 md:grid-cols-2">
         {categoryCards.map((card) => (
           <button
             key={card.category}
             type="button"
             onClick={() => handleDocClick(card.docId)}
-            className="rounded-2xl border border-line p-5 text-left transition-colors hover:border-ink-3/40"
+            className="card-lift rounded-card bg-white p-6 text-left shadow-sh1"
           >
-            <span className="flex items-center gap-2 text-[14px] font-medium text-ink">
+            <span className="flex items-center gap-2 text-b font-medium text-ink">
               <card.icon size={16} className="text-brand" />
               {card.category}
             </span>
-            <span className="mt-2 block text-[13px] leading-6 text-ink-2">{card.desc}</span>
+            <span className="mt-2 block text-s text-ink-2">{card.desc}</span>
           </button>
         ))}
       </div>
 
-      <div className="mt-10 border-t border-line pt-8">
-        <h2 className="flex items-center gap-2 text-[15px] font-medium text-ink">
-          <BookOpen size={16} className="text-brand" /> 热门文档
-        </h2>
-        <div className="mt-3 grid gap-x-10 gap-y-1 md:grid-cols-2">
+      <div className="mt-14 border-t border-line pt-8">
+        <h2 className="serif text-d2 text-ink">热门文档</h2>
+        <div className="mt-5 grid gap-x-10 gap-y-1 md:grid-cols-2">
           {helpDocs.slice(0, 6).map((doc) => (
             <button
               key={doc.id}
               type="button"
               onClick={() => handleDocClick(doc.id)}
-              className="flex items-center justify-between rounded-lg px-3 py-2.5 text-left text-[14px] text-ink-2 hover:bg-canvas"
+              className="flex items-center justify-between gap-4 rounded-tag px-3 py-2.5 text-left text-b text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink"
             >
               <span className="flex items-center gap-2">
                 <FileText size={14} className="text-ink-3" />
                 {doc.title}
               </span>
-              <span className="text-ink-3">→</span>
+              <span className="text-ink-4">→</span>
             </button>
           ))}
         </div>
@@ -206,11 +211,11 @@ const DocsPage: React.FC = () => {
 
   const renderDocContent = (doc: HelpDoc) => (
     <div>
-      <div className="mb-6 flex items-center gap-2 text-[13px] text-ink-3">
+      <div className="mb-8 flex items-center gap-2 text-s text-ink-3">
         <button
           type="button"
           onClick={() => setSelectedDocId(null)}
-          className="hover:text-ink"
+          className="transition-colors hover:text-ink"
         >
           帮助中心
         </button>
@@ -222,7 +227,7 @@ const DocsPage: React.FC = () => {
         <ReactMarkdown remarkPlugins={[remarkGfm]}>{doc.content}</ReactMarkdown>
       </div>
 
-      <div className="mt-10 flex items-center justify-between border-t border-line pt-6 text-[13px] text-ink-3">
+      <div className="mt-12 flex items-center justify-between border-t border-line pt-6 text-s text-ink-3">
         <span>内容与当前版本 v{RELEASE.version} 对齐</span>
         <a
           href={`${RELEASE.repo}/issues`}
@@ -237,9 +242,9 @@ const DocsPage: React.FC = () => {
   );
 
   return (
-    <div className="bg-white pb-24 pt-28 md:pt-32">
-      <div className="mx-auto max-w-shell px-6">
-        <div className="flex flex-col gap-10 lg:flex-row lg:gap-14">
+    <div className="bg-paper pb-24 pt-[120px]">
+      <div className="shell">
+        <div className="flex flex-col gap-10 lg:flex-row lg:gap-16">
           {renderSidebar()}
           <main className="min-w-0 flex-1">
             {selectedDoc ? renderDocContent(selectedDoc) : renderDashboard()}

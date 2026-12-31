@@ -1,65 +1,102 @@
-import React, { useState } from 'react';
-import { ArrowRight, Maximize2 } from 'lucide-react';
+import React from 'react';
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SERVER_OWNED } from '../../data/site';
-import Modal from './Modal';
+
+// B10：全页唯一的整幅暗场（#17140F）。深色下 token 整套切换，
+// 卡片用白 8%–10% 描边代替阴影；进入时整块做一次「关灯」式的亮度下沉。
+const DataDiagram: React.FC = () => (
+  <svg
+    viewBox="0 0 920 380"
+    className="diagram"
+    role="img"
+    aria-label="示意图：手机只是窗口，日程、任务和记忆都在你自己那台电脑上"
+  >
+    {/* 手机 */}
+    <rect x="60" y="96" width="140" height="204" rx="16" fill="none" stroke="rgba(255,255,255,.28)" strokeWidth="1.5" />
+    <rect x="104" y="112" width="52" height="6" rx="3" fill="rgba(255,255,255,.18)" />
+    <text x="130" y="330" textAnchor="middle" fontSize="12.5" fill="rgba(255,255,255,.62)">
+      手机 · 只是窗口
+    </text>
+
+    {/* 家里的机器 */}
+    <rect x="330" y="70" width="330" height="240" rx="16" fill="none" stroke="rgba(255,255,255,.28)" strokeWidth="1.5" />
+    <text x="495" y="104" textAnchor="middle" fontSize="13" fontWeight="500" fill="#ffffff">
+      你家里那台电脑
+    </text>
+    {[
+      { label: '日程', y: 132 },
+      { label: '任务', y: 186 },
+      { label: '记忆', y: 240 },
+    ].map((row) => (
+      <g key={row.label}>
+        <rect x="368" y={row.y} width="254" height="34" rx="8" fill="rgba(255,255,255,.05)" />
+        <text x="388" y={row.y + 23} fontSize="12.5" fill="rgba(255,255,255,.8)">
+          {row.label}
+        </text>
+        <circle cx="600" cy={row.y + 17} r="3" fill="#C97B33" />
+      </g>
+    ))}
+
+    {/* 中间没有别的服务器 */}
+    <path
+      className="stroke"
+      style={{ ['--len' as string]: 90 }}
+      d="M212 198 H318"
+      stroke="rgba(255,255,255,.32)"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      fill="none"
+    />
+    <path
+      className="stroke"
+      style={{ ['--len' as string]: 90 }}
+      d="M672 198 H778"
+      stroke="rgba(255,255,255,.2)"
+      strokeWidth="1.5"
+      strokeDasharray="6 6"
+      strokeLinecap="round"
+      fill="none"
+    />
+    <text x="840" y="192" textAnchor="middle" fontSize="12.5" fill="rgba(255,255,255,.38)">
+      没有
+    </text>
+    <text x="840" y="212" textAnchor="middle" fontSize="12.5" fill="rgba(255,255,255,.38)">
+      我们的
+    </text>
+  </svg>
+);
 
 const ServerOwnedBlock: React.FC = () => {
-  const [open, setOpen] = useState(false);
+  const cards = [...SERVER_OWNED.points, SERVER_OWNED.closing];
 
   return (
-    <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] md:gap-16">
-      <div>
-        <h2 className="text-[26px] font-bold leading-snug tracking-tight text-ink md:text-[32px]">
-          {SERVER_OWNED.title}
-        </h2>
-        <ul className="mt-6 space-y-2.5">
-          {SERVER_OWNED.points.map((point) => (
-            <li key={point} className="flex gap-2.5 text-[15px] leading-7 text-ink-2">
-              <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-brand" aria-hidden="true" />
-              {point}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-7 text-[17px] font-medium leading-8 text-ink">{SERVER_OWNED.closing}</p>
-        <Link
-          to="/how-it-works#architecture"
-          className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-medium text-brand hover:text-brand-dark"
-        >
+    <div>
+      <div className="max-w-[760px]">
+        <h2 className="serif text-d2 text-ink">{SERVER_OWNED.title}</h2>
+      </div>
+
+      <div data-reveal className="stagger mt-10 grid gap-4 sm:grid-cols-2">
+        {cards.map((point, index) => (
+          <div key={point} className="rounded-card border border-line bg-white/[0.03] p-6">
+            <span className="font-mono text-tag tracking-[0.08em] text-ink-4">
+              0{index + 1}
+            </span>
+            <p className="mt-2.5 text-b text-ink-2">{point}</p>
+          </div>
+        ))}
+      </div>
+
+      <div data-reveal className="mt-10">
+        <DataDiagram />
+      </div>
+
+      <div data-reveal className="mt-8">
+        <Link to="/how-it-works#architecture" className="cta-link">
           {SERVER_OWNED.linkLabel}
-          <ArrowRight size={15} />
+          <ArrowRight size={16} />
         </Link>
       </div>
-
-      <div>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="group relative block w-full overflow-hidden rounded-2xl border border-line bg-white p-3"
-          aria-label="查看架构示意图大图"
-        >
-          <img
-            src={SERVER_OWNED.image.src}
-            alt={SERVER_OWNED.image.alt}
-            loading="lazy"
-            className="mx-auto h-auto max-h-[340px] w-full object-contain"
-          />
-          <span className="pointer-events-none absolute right-3 top-3 flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[11px] text-ink-3 opacity-0 transition-opacity group-hover:opacity-100">
-            <Maximize2 size={12} /> 放大
-          </span>
-        </button>
-        <p className="mt-2 text-[12px] leading-5 text-ink-3">
-          手机是窗口，日程、聊天和记忆都在你自己那台机器上。
-        </p>
-      </div>
-
-      <Modal open={open} title={SERVER_OWNED.image.alt} onClose={() => setOpen(false)}>
-        <img
-          src={SERVER_OWNED.image.src}
-          alt={SERVER_OWNED.image.alt}
-          className="max-h-[78vh] w-full object-contain"
-        />
-      </Modal>
     </div>
   );
 };

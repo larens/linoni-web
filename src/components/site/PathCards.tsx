@@ -1,67 +1,43 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MECHANISM } from '../../data/site';
-import Modal from './Modal';
+import MechanismDiagram from './MechanismDiagram';
 
-const PathCards: React.FC = () => {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <div>
-      <div className="max-w-[720px]">
-        <h2 className="text-[28px] font-bold leading-snug tracking-tight text-ink md:text-[34px]">
-          {MECHANISM.title}
-        </h2>
-        <p className="mt-4 text-[16px] leading-8 text-ink-2">{MECHANISM.subtitle}</p>
-      </div>
-
-      <div className="mt-10 grid gap-4 md:grid-cols-3">
-        {MECHANISM.cards.map((card, index) => (
-          <div key={card.id} className="rounded-2xl border border-line bg-white p-5">
-            <div className="mb-2 flex items-center gap-2">
-              <span className="font-mono text-[12px] text-brand">0{index + 1}</span>
-              <h3 className="text-[16px] font-semibold text-ink">{card.title}</h3>
-            </div>
-            <p className="text-[14px] leading-7 text-ink-2">{card.body}</p>
-            <p className="mt-3 border-t border-line pt-3 text-[13px] leading-6 text-ink-3">
-              {card.not}
-            </p>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-8 grid items-start gap-6 rounded-2xl border border-line bg-canvas p-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:p-6">
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="overflow-hidden rounded-xl border border-line bg-white"
-          aria-label="查看三条路径示意图大图"
-        >
-          <img
-            src={MECHANISM.image.src}
-            alt={MECHANISM.image.alt}
-            loading="lazy"
-            className="h-auto max-h-[380px] w-full object-contain"
-          />
-        </button>
-        <div className="md:pt-2">
-          <p className="text-[14px] leading-7 text-ink-2">{MECHANISM.boundary}</p>
-          <Link
-            to="/how-it-works"
-            className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-medium text-brand hover:text-brand-dark"
-          >
-            {MECHANISM.cta}
-            <ArrowRight size={15} />
-          </Link>
-        </div>
-      </div>
-
-      <Modal open={open} title="三条路径示意" onClose={() => setOpen(false)}>
-        <img src={MECHANISM.image.src} alt={MECHANISM.image.alt} className="max-h-[78vh] w-full object-contain" />
-      </Modal>
+const PathCards: React.FC = () => (
+  <div>
+    <div className="max-w-[720px]">
+      <h2 className="serif text-d2 text-ink">{MECHANISM.title}</h2>
+      <p className="mt-3.5 text-b text-ink-3">{MECHANISM.subtitle}</p>
     </div>
-  );
-};
+
+    <div className="mt-10 grid gap-4 md:grid-cols-3">
+      {MECHANISM.cards.map((card, index) => (
+        <div key={card.id} data-reveal className="rounded-card bg-white p-[22px] shadow-sh1">
+          <span className="block font-mono text-tag tracking-[0.06em] text-brand">
+            0{index + 1}
+          </span>
+          <h3 className="mt-2.5 text-b font-medium text-ink">{card.title}</h3>
+          <p className="mt-2 text-s text-ink-3">{card.body}</p>
+          <p className="mt-3 border-t border-line pt-3 text-tag leading-[1.6] text-ink-3">
+            {card.not}
+          </p>
+        </div>
+      ))}
+    </div>
+
+    <div data-reveal className="mt-10 rounded-card bg-white p-6 shadow-sh1 md:p-8">
+      <MechanismDiagram />
+    </div>
+
+    <div data-reveal className="mt-[26px] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <p className="max-w-[52em] text-s text-ink-2">{MECHANISM.boundary}</p>
+      <Link to="/how-it-works" className="cta-link shrink-0">
+        {MECHANISM.cta}
+        <ArrowRight size={16} />
+      </Link>
+    </div>
+  </div>
+);
 
 export default PathCards;

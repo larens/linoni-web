@@ -322,7 +322,21 @@
     display: block;
     padding-top: 18px;
     color: var(--ink-2);
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 420ms var(--ease-enter), transform 420ms var(--ease-enter);
   }
+
+  .rail-item.is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  .rail-item:nth-child(2) { transition-delay: 60ms; }
+  .rail-item:nth-child(3) { transition-delay: 120ms; }
+  .rail-item:nth-child(4) { transition-delay: 180ms; }
+  .rail-item:nth-child(5) { transition-delay: 240ms; }
+  .rail-item:nth-child(6) { transition-delay: 300ms; }
 
   .rail-item::before {
     content: '';
@@ -502,12 +516,56 @@
     transform: scale(1);
   }
 
+  .shot.is-in > img,
+  .shot.is-in > picture > img {
+    transform: none;
+  }
+
   .shot::after {
     content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 40%, var(--veil, rgba(251, 250, 247, 0.28)) 100%);
+  }
+
+  /* 顶部两枚图注胶囊 */
+  .shot-cap {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .shot-cap b,
+  .shot-cap span {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+    font-weight: 400;
+    background-color: rgba(255, 255, 255, 0.8);
+    color: rgba(28, 26, 23, 0.78);
+    backdrop-filter: blur(10px) saturate(1.2);
+    box-shadow: 0 1px 2px rgba(30, 24, 14, 0.06);
+  }
+
+  .shot-cap b {
+    background-color: rgba(255, 255, 255, 0.92);
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .shot-cap span {
+    background-color: rgba(255, 255, 255, 0.6);
+    color: rgba(28, 26, 23, 0.6);
   }
 
   /* ---------- 界面卡（306 宽 · 16 圆角 · sh-3 · 抬起 6°） ---------- */
@@ -904,7 +962,7 @@
   }
 
   .steps > li {
-    grid-template-columns: 44px 1fr;
+    grid-template-columns: 58px 1fr;
     gap: 12px;
   }
 
@@ -952,6 +1010,7 @@
 
   .rise,
   .reveal,
+  .rail-item,
   .stagger > *,
   .ui-card {
     opacity: 1 !important;
@@ -973,6 +1032,10 @@
 
   .diagram .stroke {
     stroke-dashoffset: 0 !important;
+  }
+
+  .night-dip {
+    filter: none !important;
   }
 
   .btn:hover,

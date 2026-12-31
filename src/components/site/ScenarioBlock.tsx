@@ -2,9 +2,58 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { STEP_LABELS, type Scenario } from '../../data/scenarios';
-import ScreenshotFigure from './ScreenshotFigure';
+import ScenarioMedia from './ScenarioMedia';
 
-const NUMERALS = ['①', '②', '③'];
+const NUMERALS = ['01', '02', '03'];
+
+// 每个时刻一盏光：色温只影响光晕、刻度与引述竖线，页面底色仍是同一张纸
+const MOODS: Record<
+  Scenario['id'],
+  { glow: string; dot: string; rule: string; veil: string; gx: string }
+> = {
+  morning: {
+    glow: 'rgba(255,209,150,0.62)',
+    dot: '#C97B33',
+    rule: '#C97B33',
+    veil: 'rgba(255,243,221,0.30)',
+    gx: '80%',
+  },
+  plan: {
+    glow: 'rgba(220,227,233,0.58)',
+    dot: '#7C8896',
+    rule: '#7C8896',
+    veil: 'rgba(240,241,238,0.26)',
+    gx: '18%',
+  },
+  approve: {
+    glow: 'rgba(228,222,210,0.55)',
+    dot: '#8A7B63',
+    rule: '#8A7B63',
+    veil: 'rgba(243,240,234,0.26)',
+    gx: '80%',
+  },
+  waiting: {
+    glow: 'rgba(220,227,233,0.5)',
+    dot: '#7C8896',
+    rule: '#7C8896',
+    veil: 'rgba(240,241,238,0.24)',
+    gx: '18%',
+  },
+  checkin: {
+    glow: 'rgba(233,180,134,0.55)',
+    dot: '#A9703C',
+    rule: '#A9703C',
+    veil: 'rgba(255,238,222,0.26)',
+    gx: '80%',
+  },
+  review: {
+    glow: 'rgba(158,182,214,0.34)',
+    dot: '#4C6B96',
+    rule: '#4C6B96',
+    veil: 'rgba(18,26,40,0.36)',
+    gx: '18%',
+  },
+};
 
 type ScenarioBlockProps = {
   scenario: Scenario;
@@ -12,58 +61,62 @@ type ScenarioBlockProps = {
 };
 
 const ScenarioBlock: React.FC<ScenarioBlockProps> = ({ scenario, className = '' }) => {
-  const shotOnRight = scenario.order % 2 === 1;
+  // 奇偶镜像：偶数块照片到左边，让六块不是一条竖线排下来
+  const flip = scenario.order % 2 === 0;
+  const mood = MOODS[scenario.id];
 
   return (
     <section
       id={`scenario-${scenario.id}`}
       data-scenario={scenario.id}
-      className={`border-t border-line py-14 first:border-t-0 md:py-20 ${className}`}
+      data-reveal
+      className={`scene ${flip ? 'flip' : ''} ${className}`}
+      style={
+        {
+          '--glow': mood.glow,
+          '--dot': mood.dot,
+          '--rule': mood.rule,
+          '--veil': mood.veil,
+          '--gx': mood.gx,
+        } as React.CSSProperties
+      }
     >
-      <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,0.82fr)] md:gap-14">
-        <div className={shotOnRight ? '' : 'md:order-2'}>
-          <div className="mb-3 flex items-center gap-3">
-            <span className="rounded bg-brand-soft px-2 py-0.5 font-mono text-[12px] text-brand">
+      <div className="shell scene-inner">
+        <div className="scene-copy">
+          <div className="reveal mb-5 flex items-center gap-3">
+            <span className="pill">
+              <span className="pill-dot" aria-hidden="true" />
               {scenario.time}
             </span>
-            <span className="text-[13px] text-ink-3">{scenario.line}</span>
+            <span className="text-tag text-ink-3">{scenario.line}</span>
           </div>
 
-          <h3 className="text-[24px] font-bold leading-snug tracking-tight text-ink md:text-[28px]">
-            {scenario.title}
-          </h3>
+          <h3 className="serif reveal text-h3 text-ink">{scenario.title}</h3>
 
-          <blockquote className="mt-5 border-l-2 border-brand pl-4 text-[15px] leading-7 text-ink-2">
-            「{scenario.goal}」
-          </blockquote>
+          <blockquote className="scene-quote serif reveal">「{scenario.goal}」</blockquote>
 
-          <ol className="mt-6 space-y-3">
+          <ol className="steps reveal">
             {scenario.steps.map((step, index) => (
-              <li key={step} className="flex gap-3 text-[15px] leading-7 text-ink-2">
-                <span className="mt-0.5 shrink-0 text-[13px] font-medium text-ink-3">
-                  {NUMERALS[index]} {STEP_LABELS[index]}
+              <li key={step}>
+                <span className="lab">
+                  {NUMERALS[index]} · {STEP_LABELS[index]}
                 </span>
-                <span>{step}</span>
+                <p>{step}</p>
               </li>
             ))}
           </ol>
 
-          <p className="mt-4 text-[13px] leading-6 text-ink-3">{scenario.boundary}</p>
+          <p className="reveal mt-[30px] border-t border-line pt-[18px] text-tag leading-[1.7] text-ink-3">
+            {scenario.boundary}
+          </p>
+
+          <Link to={`/scenarios/${scenario.id}`} className="cta-link mt-[26px]">
+            {scenario.cta}
+            <ArrowRight size={16} />
+          </Link>
         </div>
 
-        <div className={shotOnRight ? 'md:order-2' : 'md:order-1'}>
-          <ScreenshotFigure shot={scenario.shot} />
-        </div>
-      </div>
-
-      <div className="mt-8 md:mt-10">
-        <Link
-          to={`/scenarios/${scenario.id}`}
-          className="inline-flex items-center gap-1.5 text-[14px] font-medium text-brand hover:text-brand-dark"
-        >
-          {scenario.cta}
-          <ArrowRight size={15} />
-        </Link>
+        <ScenarioMedia scenario={scenario} />
       </div>
     </section>
   );

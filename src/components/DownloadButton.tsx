@@ -6,10 +6,16 @@ import { DOWNLOADS } from '../data/downloads';
 type DownloadMenuProps = {
   align?: 'left' | 'right';
   className?: string;
+  // 深色首屏上把胶囊反过来，保证对比度
+  night?: boolean;
 };
 
 // 全站常驻的下载入口：点击展开两项（下载 APK / 怎么装）。
-export const DownloadMenu: React.FC<DownloadMenuProps> = ({ align = 'right', className = '' }) => {
+export const DownloadMenu: React.FC<DownloadMenuProps> = ({
+  align = 'right',
+  className = '',
+  night = false,
+}) => {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -36,7 +42,7 @@ export const DownloadMenu: React.FC<DownloadMenuProps> = ({ align = 'right', cla
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="btn btn-primary btn-sm"
+        className={`btn btn-sm ${night ? 'bg-white text-[#17140F]' : 'btn-primary'}`}
       >
         下载
         <ChevronDown size={13} className={`transition-transform ${open ? 'rotate-180' : ''}`} />

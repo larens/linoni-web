@@ -12,6 +12,7 @@ import ChangelogPage from './pages/ChangelogPage';
 import DocsPage from './pages/DocsPage';
 import NotFound from './pages/NotFound';
 import { ScenarioStatusContext } from './components/site/scenarioStatus';
+import RevealManager from './components/site/RevealManager';
 
 const ScrollManager: React.FC = () => {
   const { pathname, hash } = useLocation();
@@ -43,6 +44,35 @@ const ScrollManager: React.FC = () => {
   return null;
 };
 
+// 页面切换：淡入 + 8px 上浮（不支持 View Transitions 的浏览器就是一次普通换页）
+const AppShell: React.FC = () => {
+  const { pathname } = useLocation();
+
+  return (
+    <div className="flex min-h-screen flex-col bg-paper">
+      <Header />
+      <main className="page-fade flex-1" key={pathname}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/scenarios" element={<ScenariosPage />} />
+          <Route path="/scenarios/:id" element={<ScenarioDetailPage />} />
+          <Route path="/how-it-works" element={<HowItWorksPage />} />
+          <Route path="/self-host" element={<SelfHostPage />} />
+          <Route path="/download" element={<DownloadPage />} />
+          <Route path="/changelog" element={<ChangelogPage />} />
+          <Route path="/docs" element={<DocsPage />} />
+          {/* 旧路径：/updates 与 /help 分别落到新页面 */}
+          <Route path="/updates" element={<Navigate to="/changelog" replace />} />
+          <Route path="/help" element={<Navigate to="/docs" replace />} />
+          <Route path="/404" element={<NotFound />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </main>
+      <Footer />
+    </div>
+  );
+};
+
 const App: React.FC = () => {
   const [activeTime, setActiveTime] = useState<string | null>(null);
 
@@ -50,27 +80,8 @@ const App: React.FC = () => {
     <ScenarioStatusContext.Provider value={{ activeTime, setActiveTime }}>
       <Router>
         <ScrollManager />
-        <div className="flex min-h-screen flex-col bg-white">
-          <Header />
-          <main className="flex-1">
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/scenarios" element={<ScenariosPage />} />
-              <Route path="/scenarios/:id" element={<ScenarioDetailPage />} />
-              <Route path="/how-it-works" element={<HowItWorksPage />} />
-              <Route path="/self-host" element={<SelfHostPage />} />
-              <Route path="/download" element={<DownloadPage />} />
-              <Route path="/changelog" element={<ChangelogPage />} />
-              <Route path="/docs" element={<DocsPage />} />
-              {/* 旧路径：/updates 与 /help 分别落到新页面 */}
-              <Route path="/updates" element={<Navigate to="/changelog" replace />} />
-              <Route path="/help" element={<Navigate to="/docs" replace />} />
-              <Route path="/404" element={<NotFound />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </main>
-          <Footer />
-        </div>
+        <RevealManager />
+        <AppShell />
       </Router>
     </ScenarioStatusContext.Provider>
   );

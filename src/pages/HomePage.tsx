@@ -44,41 +44,39 @@ const HomePage: React.FC = () => {
     <>
       <Hero />
 
-      {/* B2 一天的时间线索引 */}
-      <SectionShell className="border-t border-line">
-        <div className="mb-8 max-w-[680px]">
-          <h2 className="text-[24px] font-bold tracking-tight text-ink md:text-[28px]">
-            {TIMELINE_INDEX.title}
-          </h2>
-          <p className="mt-3 text-[15px] leading-7 text-ink-2">{TIMELINE_INDEX.subtitle}</p>
+      {/* B2 一天的时间线索引：96 / 100，下边距比上边距多 4% */}
+      <SectionShell className="border-b border-line" padding="pt-24 pb-[100px]">
+        <div className="max-w-[680px]">
+          <h2 className="serif text-d2 text-ink">{TIMELINE_INDEX.title}</h2>
+          <p className="mt-3.5 text-b text-ink-3">{TIMELINE_INDEX.subtitle}</p>
         </div>
         <TimeIndex activeId={activeId} />
       </SectionShell>
 
-      {/* B3–B8 六个时刻 */}
-      <SectionShell className="border-t border-line pt-4 md:pt-6">
+      {/* B3–B8 六个时刻：每个时刻一盏光，奇偶镜像 */}
+      <div>
         {scenarios.map((scenario) => (
           <ScenarioBlock key={scenario.id} scenario={scenario} />
         ))}
-      </SectionShell>
+      </div>
 
       {/* B9 它怎么做到的 */}
-      <SectionShell className="border-t border-line" id="mechanism">
+      <SectionShell id="mechanism" padding="py-24 md:py-[128px]">
         <PathCards />
       </SectionShell>
 
-      {/* B10 它就住在你家一台电脑上 */}
-      <SectionShell tone="canvas" id="server-owned">
+      {/* B10 它就住在你家一台电脑上：整幅暗场 */}
+      <SectionShell id="server-owned" tone="night" padding="py-24 md:py-[120px]" className="night-dip" reveal>
         <ServerOwnedBlock />
       </SectionShell>
 
       {/* B11 怎么把它装上 */}
-      <SectionShell className="border-t border-line" id="deploy">
+      <SectionShell id="deploy" padding="py-24 md:py-[120px]">
         <DeployBlock />
       </SectionShell>
 
       {/* B12 收口 */}
-      <SectionShell tone="canvas" id="final">
+      <SectionShell id="final" tone="paper2" padding="py-24 md:py-[120px]">
         <FinalCta />
       </SectionShell>
     </>

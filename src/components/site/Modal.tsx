@@ -30,7 +30,7 @@ const Modal: React.FC<ModalProps> = ({ open, title, onClose, children }) => {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/70 p-4 animate-fade-in"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[rgba(23,20,15,0.52)] p-4 animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -38,17 +38,17 @@ const Modal: React.FC<ModalProps> = ({ open, title, onClose, children }) => {
       style={{ touchAction: 'pinch-zoom' }}
     >
       <div
-        className="relative max-h-[92vh] max-w-[min(1000px,92vw)] overflow-auto rounded-xl bg-white p-4 shadow-2xl"
+        className="relative max-h-[92vh] w-[min(420px,92vw)] overflow-auto rounded-card bg-paper p-4 shadow-sh3"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="mb-3 flex items-center justify-between gap-6">
-          <p className="text-sm font-medium text-ink-2">{title}</p>
+          <p className="text-s text-ink-2">{title}</p>
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label="关闭"
-            className="rounded-full p-1.5 text-ink-3 transition-colors hover:bg-canvas hover:text-ink"
+            className="rounded-full p-1.5 text-ink-3 transition-colors hover:bg-paper-2 hover:text-ink"
           >
             <X size={18} />
           </button>

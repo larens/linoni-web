@@ -100,18 +100,19 @@ const Footer: React.FC = () => {
           ))}
         </div>
 
-        <div className="mt-11 flex flex-col gap-2 border-t border-line pt-5 text-xs text-ink-4 sm:flex-row sm:items-center sm:justify-between">
+        {/* 版权行保持原文，一字不动（含备案号）；只调整排版与颜色 */}
+        <div className="mt-11 border-t border-line pt-5 text-xs text-ink-4">
           <p>
-            © {new Date().getFullYear()} Larens · {RELEASE.license} 许可
+            © {new Date().getFullYear()} Larens. All rights reserved.
+            <a
+              href="https://beian.miit.gov.cn/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-ink-4 transition-colors duration-[180ms] hover:text-ink-2"
+            >
+              <span>（津ICP备2026002115号-2）</span>
+            </a>
           </p>
-          <a
-            href="https://beian.miit.gov.cn/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors hover:text-ink-2"
-          >
-            津ICP备2026002115号-2
-          </a>
         </div>
       </div>
     </footer>

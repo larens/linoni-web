@@ -4,11 +4,9 @@ import { Link, useLocation } from 'react-router-dom';
 import { BRAND, NAV } from '../data/site';
 import { RELEASE } from '../data/downloads';
 import { DownloadMenu } from './DownloadButton';
-import { useScenarioStatus } from './site/scenarioStatus';
 
 const Header: React.FC = () => {
   const location = useLocation();
-  const { activeTime } = useScenarioStatus();
   const [isStuck, setIsStuck] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -28,6 +26,9 @@ const Header: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // /self-host 首屏是深色整幅，未吸顶时导航要换成浅色，否则墨字压暗底看不见
+  const overNight = location.pathname === '/self-host' && !isStuck && !isMobileMenuOpen;
+
   const isCurrent = (to: string) =>
     to === '/' ? location.pathname === '/' : location.pathname.startsWith(to);
 
@@ -36,9 +37,17 @@ const Header: React.FC = () => {
       <div className="shell flex items-center gap-10">
         <Link to="/" className="flex shrink-0 items-center gap-[9px]">
           <img src={BRAND.logo} alt="" className="h-5 w-5" />
-          <span className="serif text-[15px] leading-none tracking-[0.01em] text-ink">
+          <span
+            className={`serif text-[15px] leading-none tracking-[0.01em] ${
+              overNight ? 'text-white' : 'text-ink'
+            }`}
+          >
             {BRAND.name}
-            <span className="ml-1.5 font-sans text-xs font-medium tracking-[0.08em] text-ink-4">
+            <span
+              className={`ml-1.5 font-sans text-xs font-medium tracking-[0.08em] ${
+                overNight ? 'text-white/50' : 'text-ink-4'
+              }`}
+            >
               {BRAND.latin}
             </span>
           </span>
@@ -55,13 +64,14 @@ const Header: React.FC = () => {
                     aria-expanded={openMenu === item.label}
                     aria-haspopup="menu"
                     className={`flex items-center gap-1 text-s transition-colors duration-[180ms] ${
-                      isCurrent(item.to) ? 'text-ink' : 'text-ink-2 hover:text-ink'
+                      overNight
+                        ? 'text-white/75 hover:text-white'
+                        : isCurrent(item.to)
+                          ? 'text-ink'
+                          : 'text-ink-2 hover:text-ink'
                     }`}
                   >
                     {item.label}
-                    {activeTime && (
-                      <span className="ml-1 font-mono text-tag text-amber">{activeTime}</span>
-                    )}
                     <ChevronDown
                       size={13}
                       className={`transition-transform ${openMenu === item.label ? 'rotate-180' : ''}`}
@@ -89,7 +99,11 @@ const Header: React.FC = () => {
                 <Link
                   to={item.to}
                   className={`text-s transition-colors duration-[180ms] ${
-                    isCurrent(item.to) ? 'text-ink' : 'text-ink-2 hover:text-ink'
+                    overNight
+                      ? 'text-white/75 hover:text-white'
+                      : isCurrent(item.to)
+                        ? 'text-ink'
+                        : 'text-ink-2 hover:text-ink'
                   }`}
                 >
                   {item.label}
@@ -105,15 +119,17 @@ const Header: React.FC = () => {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub 仓库"
-            className="hidden text-ink-3 transition-colors hover:text-ink lg:block"
+            className={`hidden transition-colors lg:block ${
+              overNight ? 'text-white/60 hover:text-white' : 'text-ink-3 hover:text-ink'
+            }`}
           >
             <Github size={18} />
           </a>
           {/* 移动端也常驻下载入口：不再藏进汉堡菜单 */}
-          <DownloadMenu />
+          <DownloadMenu night={overNight} />
           <button
             type="button"
-            className="rounded-tag p-2 text-ink-2 lg:hidden"
+            className={`rounded-tag p-2 lg:hidden ${overNight ? 'text-white/80' : 'text-ink-2'}`}
             onClick={() => setIsMobileMenuOpen((value) => !value)}
             aria-expanded={isMobileMenuOpen}
             aria-label={isMobileMenuOpen ? '关闭菜单' : '打开菜单'}

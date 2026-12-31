@@ -7,7 +7,8 @@ export type MechanismSection = {
   does: string;
   doesNot: string;
   extra?: string;
-  image?: { src: string; alt: string; caption: string };
+  // 图解用中文矢量图；照片复用场景摄影（4:5）
+  figure?: { kind: 'diagram' } | { kind: 'photo'; scenarioId: 'morning' | 'approve' | 'review'; caption: string };
 };
 
 export const mechanismSections: MechanismSection[] = [
@@ -18,11 +19,7 @@ export const mechanismSections: MechanismSection[] = [
     does:
       '简单问题直接回答；复杂只读目标先出计划；有副作用的动作先生成审批卡。三条路径共用同一条主会话。',
     doesNot: '不会未经批准就创建任务或消耗 token。',
-    image: {
-      src: '/images/product/router-flow.svg',
-      alt: '三条路径示意图：直接回答、只读计划、写操作审批',
-      caption: '同一个入口，按风险分流。',
-    },
+    figure: { kind: 'diagram' },
   },
   {
     id: 'architecture',
@@ -31,11 +28,7 @@ export const mechanismSections: MechanismSection[] = [
     does:
       '手机只做呈现、缓存与系统数据采集；会话真值、路由决策、任务执行与 Today 投影都在你自己那台机器的服务端里。',
     doesNot: '手机不保存长期会话真值，也不持有第三方账号凭据。',
-    image: {
-      src: '/images/product/architecture.svg',
-      alt: '架构图：Android 客户端、传输层、Router 控制面、执行层与服务端状态',
-      caption: '手机是窗口，真值在服务端。',
-    },
+    figure: { kind: 'photo', scenarioId: 'approve', caption: '手机是窗口，真值在服务端。' },
   },
   {
     id: 'approval',
@@ -53,11 +46,7 @@ export const mechanismSections: MechanismSection[] = [
     does:
       '任务结果、计划进度、关注主题与健康结果由服务端投影进 Today；同一天同类卡片合并成一份晨间简报。',
     doesNot: '同一任务重复运行只更新同一张卡，不会每天堆一张。',
-    image: {
-      src: '/images/product/today-cards.png',
-      alt: 'Today 卡片流：行业信号、阅读周报、健康周报、饮食周报',
-      caption: '卡片是投影结果，不是另一套数据。',
-    },
+    figure: { kind: 'photo', scenarioId: 'morning', caption: '卡片是投影结果，不是另一套数据。' },
   },
   {
     id: 'memory',

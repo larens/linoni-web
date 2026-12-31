@@ -9,55 +9,53 @@ const typeLabel: Record<'new' | 'fix' | 'optimize', string> = {
   optimize: 'Opt',
 };
 
+// 只换底色与字色，不再用 1px 描边胶囊
 const typeClass: Record<'new' | 'fix' | 'optimize', string> = {
-  new: 'bg-[#EAF6F0] text-[#1D7A4D] border-[#CDE7DA]',
-  fix: 'bg-[#FDECEB] text-[#A52A1F] border-[#F6CDC9]',
-  optimize: 'bg-brand-soft text-brand border-[#CFE1F8]',
+  new: 'bg-ok/10 text-ok',
+  fix: 'bg-amber/10 text-amber-deep',
+  optimize: 'bg-brand-soft text-brand',
 };
 
 const ChangelogPage: React.FC = () => {
   return (
-    <div className="bg-white pb-24 pt-28 md:pt-32">
-      <div className="mx-auto max-w-shell px-6">
+    <div className="bg-paper pb-24 pt-[120px]">
+      <div className="shell">
         <header className="max-w-[720px]">
-          <p className="text-[12px] uppercase tracking-[0.16em] text-ink-3">更新日志</p>
-          <h1 className="mt-3 text-[30px] font-bold leading-snug tracking-tight text-ink md:text-[40px]">
-            {changelogIntro.title}
-          </h1>
-          <p className="mt-4 text-[16px] leading-8 text-ink-2">{changelogIntro.lede}</p>
+          <p className="text-tag tracking-[0.16em] text-ink-3">更新日志</p>
+          <h1 className="serif mt-3 text-page text-ink">{changelogIntro.title}</h1>
+          <p className="mt-4 text-b text-ink-2">{changelogIntro.lede}</p>
         </header>
 
-        <div className="relative mt-12 space-y-10 before:absolute before:bottom-0 before:left-[7px] before:top-2 before:w-px before:bg-line md:before:left-[135px]">
+        <div className="relative mt-14 space-y-10 before:absolute before:bottom-0 before:left-[7px] before:top-2 before:w-px before:bg-line md:before:left-[135px]">
           {changelog.map((update) => (
-            <article key={update.version} className="relative flex flex-col gap-4 md:flex-row md:gap-8">
+            <article
+              key={update.version}
+              data-reveal
+              className="relative flex flex-col gap-4 md:flex-row md:gap-8"
+            >
               <span
                 aria-hidden="true"
                 className="absolute left-0 top-2 h-3.5 w-3.5 rounded-full border-2 border-white bg-brand md:left-[128px]"
               />
-              <div className="pl-8 md:w-[112px] md:flex-shrink-0 md:pl-0 md:text-right">
-                <p className="font-mono text-[14px] font-semibold text-ink">{update.version}</p>
-                <p className="mt-0.5 text-[12px] text-ink-3">{update.date}</p>
-                <span
-                  className={`mt-2 inline-block rounded border px-1.5 py-0.5 text-[10px] ${
-                    update.era === 'assistant'
-                      ? 'border-[#CFE1F8] bg-brand-soft text-brand'
-                      : 'border-line bg-canvas text-ink-3'
-                  }`}
-                >
+              <div className="reveal pl-8 md:w-[112px] md:flex-shrink-0 md:pl-0 md:text-right">
+                <p className="font-mono text-s font-medium text-ink">{update.version}</p>
+                <p className="mt-0.5 text-xs text-ink-3">{update.date}</p>
+                <span className={`pill mt-2 ${update.era === 'assistant' ? '' : 'text-ink-3'}`}>
+                  <span className="pill-dot" aria-hidden="true" />
                   {ERA_LABEL[update.era]}
                 </span>
               </div>
 
-              <div className="flex-1 rounded-2xl border border-line p-5">
-                <ul className="space-y-2.5">
+              <div className="reveal flex-1 rounded-card bg-white p-6 shadow-sh1">
+                <ul className="grid gap-3">
                   {update.features.map((feature) => (
                     <li key={feature.content} className="flex items-start gap-3">
                       <span
-                        className={`mt-0.5 shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${typeClass[feature.type]}`}
+                        className={`mt-0.5 shrink-0 rounded-tag px-2 py-0.5 text-xs font-medium ${typeClass[feature.type]}`}
                       >
                         {typeLabel[feature.type]}
                       </span>
-                      <span className="text-[14px] leading-7 text-ink-2">{feature.content}</span>
+                      <span className="text-b text-ink-2">{feature.content}</span>
                     </li>
                   ))}
                 </ul>
@@ -66,12 +64,12 @@ const ChangelogPage: React.FC = () => {
           ))}
         </div>
 
-        <div className="mt-14 flex flex-col gap-3 rounded-2xl border border-line bg-canvas p-6 sm:flex-row sm:items-center">
+        <div
+          data-reveal
+          className="mt-16 flex flex-col gap-4 rounded-card bg-paper-2 p-6 sm:flex-row sm:items-center"
+        >
           <PrimaryDownloadLink className="w-full sm:w-auto" />
-          <Link
-            to="/self-host"
-            className="inline-flex items-center justify-center rounded-full border border-line bg-white px-6 py-3 text-[15px] font-medium text-ink-2"
-          >
+          <Link to="/self-host" className="btn btn-ghost w-full sm:w-auto">
             怎么装
           </Link>
         </div>

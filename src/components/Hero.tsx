@@ -76,14 +76,14 @@ const Hero: React.FC = () => {
   const [isNarrow, setIsNarrow] = useState(
     () => typeof window !== 'undefined' && window.innerWidth <= 980,
   );
-  const [withVideo, setWithVideo] = useState(false);
+  // 首帧就按环境判定能不能播视频，避免在 effect 里同步 setState 造成二次渲染
+  const [withVideo] = useState(() => canLoadVideo());
   const [videoSrc, setVideoSrc] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
 
   const still = isNarrow ? STILL.narrow : STILL.wide;
 
   useEffect(() => {
-    setIsNarrow(window.innerWidth <= 980);
     const onResize = () => setIsNarrow(window.innerWidth <= 980);
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
@@ -95,13 +95,11 @@ const Hero: React.FC = () => {
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  // 视频：判断条件 + LCP 后注入源
+  // 视频：LCP 之后再注入源，不抢首屏带宽
   useEffect(() => {
-    const enabled = canLoadVideo();
-    setWithVideo(enabled);
-    if (!enabled) return;
+    if (!withVideo) return;
     return afterLcp(() => setVideoSrc(true));
-  }, []);
+  }, [withVideo]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -153,12 +151,13 @@ const Hero: React.FC = () => {
       if (!run) run = requestAnimationFrame(loop);
     };
 
+    const section = sectionRef.current;
     window.addEventListener('pointermove', onMove, { passive: true });
-    sectionRef.current?.addEventListener('pointerleave', onLeave);
+    section?.addEventListener('pointerleave', onLeave);
 
     return () => {
       window.removeEventListener('pointermove', onMove);
-      sectionRef.current?.removeEventListener('pointerleave', onLeave);
+      section?.removeEventListener('pointerleave', onLeave);
       if (run) cancelAnimationFrame(run);
     };
   }, []);
