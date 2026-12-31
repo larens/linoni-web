@@ -1,84 +1,115 @@
 import React, { useState } from 'react';
 import { Github } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { BRAND, FOOTER_COLUMNS } from '../data/site';
+import { RELEASE } from '../data/downloads';
 
-const WechatIcon = ({ size = 24, className = "" }: { size?: number, className?: string }) => (
-  <div 
-    className={`bg-current ${className}`} 
-    style={{ 
-      width: size, 
+const WechatIcon = ({ size = 22, className = '' }: { size?: number; className?: string }) => (
+  <span
+    className={`inline-block bg-current ${className}`}
+    style={{
+      width: size,
       height: size,
-      mask: `url(/assets/icons/wechat-line.svg) no-repeat center / contain`,
-      WebkitMask: `url(/assets/icons/wechat-line.svg) no-repeat center / contain`
-    }} 
+      mask: 'url(/assets/icons/wechat-line.svg) no-repeat center / contain',
+      WebkitMask: 'url(/assets/icons/wechat-line.svg) no-repeat center / contain',
+    }}
   />
 );
 
 const Footer: React.FC = () => {
   const [showPreview, setShowPreview] = useState(false);
-  const [imgSrc, setImgSrc] = useState("/images/icons/20260226-082717.jpeg");
 
   return (
-    <footer className="bg-gray-50 dark:bg-gray-950 py-12 border-t border-gray-200 dark:border-gray-800">
-      <div className="max-w-[1200px] mx-auto px-6">
-        <div className="flex flex-col md:flex-row justify-between items-center">
-          <div className="mb-6 md:mb-0">
-            <div className="flex items-center space-x-2 mb-4">
-              <img src="/images/icons/mengqu.svg" alt="Logo" className="w-6 h-6 grayscale opacity-70" />
-              <span className="font-bold text-gray-700 dark:text-gray-300">Linoni</span>
+    <footer className="border-t border-line bg-canvas py-14">
+      <div className="mx-auto max-w-shell px-6">
+        <div className="grid gap-10 md:grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,1fr))]">
+          <div>
+            <div className="flex items-center gap-2">
+              <img src={BRAND.logo} alt="" className="h-6 w-6" />
+              <span className="text-[15px] font-semibold text-ink">
+                {BRAND.name}
+                <span className="ml-1.5 text-[12px] font-normal text-ink-3">{BRAND.latin}</span>
+              </span>
             </div>
-            <p className="text-sm text-gray-500 dark:text-gray-500">
-              © {new Date().getFullYear()} Larens. All rights reserved.<a
-              href="https://beian.miit.gov.cn/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-300"
-            >
-              <span>（津ICP备2026002115号-2）</span>
-            </a>
+            <p className="mt-3 max-w-[240px] text-[13px] leading-6 text-ink-3">
+              {BRAND.full}：说一句目标，它把事办完再回来。装在你自己的机器上。
             </p>
-            
+            <div className="mt-4 flex items-center gap-3">
+              <a
+                href={RELEASE.repo}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub 仓库"
+                className="text-ink-3 transition-colors hover:text-ink"
+              >
+                <Github size={20} />
+              </a>
+              <div className="relative">
+                <button
+                  type="button"
+                  aria-label="微信二维码"
+                  className="text-ink-3 transition-colors hover:text-ink"
+                  onClick={() => setShowPreview((value) => !value)}
+                  onMouseEnter={() => setShowPreview(true)}
+                  onMouseLeave={() => setShowPreview(false)}
+                >
+                  <WechatIcon />
+                </button>
+                {showPreview && (
+                  <div className="absolute bottom-full left-1/2 z-50 mb-3 w-[168px] -translate-x-1/2 rounded-lg border border-line bg-white p-2 shadow-lg">
+                    <img
+                      src="/images/wechat-qr.jpeg"
+                      alt="微信扫码入群"
+                      className="h-[144px] w-full object-cover"
+                    />
+                    <p className="mt-1.5 text-center text-[11px] text-ink-3">微信扫码入群</p>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
 
-          <div className="flex space-x-6">
-            <a href="https://github.com/larens/LingrongCompanion" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
-              <Github size={24} />
-            </a>
-            <div className="relative group">
-              <a 
-                href="#" 
-                className="text-gray-400 hover:text-green-500 transition-colors block"
-                onMouseEnter={() => setShowPreview(true)}
-                onMouseLeave={() => setShowPreview(false)}
-              >
-                <WechatIcon size={24} />
-              </a>
-              
-              {/* WeChat QR Code Popup */}
-              <AnimatePresence>
-                {showPreview && (
-                  <motion.div 
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0, transition: { duration: 0.2, ease: "easeOut" } }}
-                    exit={{ opacity: 0, y: 10, transition: { duration: 0.15 } }}
-                    className="absolute bottom-full -left-[80px] mb-3 z-50 bg-white dark:bg-gray-800 p-2 rounded-[4px] shadow-[0_4px_8px_rgba(0,0,0,0.1)] border border-gray-100 dark:border-gray-700 w-[180px] h-[200px]"
-                  >
-                    <img 
-                      src={imgSrc} 
-                      alt="WeChat QR Code" 
-                      className="w-[160px] h-[160px] object-cover "
-                      onError={() => setImgSrc("/assets/img/placeholder.png")}
-                    />
-                    <div className="text-center mt-2 text-xs text-gray-500 dark:text-gray-400 font-medium pb-1">
-                      微信扫码入群
-                    </div>
-                    {/* Arrow */}
-                    <div className="w-3 h-3 bg-white dark:bg-gray-800 border-b border-r border-gray-100 dark:border-gray-700 transform rotate-45 absolute left-1/2 -translate-x-1/2 -bottom-1.5"></div>
-                  </motion.div>
+          {FOOTER_COLUMNS.map((column) => (
+            <div key={column.title}>
+              <p className="text-[12px] uppercase tracking-wide text-ink-3">{column.title}</p>
+              <ul className="mt-3 space-y-1.5">
+                {column.links.map((link) =>
+                  'external' in link && link.external ? (
+                    <li key={link.label}>
+                      <a
+                        href={link.to}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[13px] text-ink-2 hover:text-brand"
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ) : (
+                    <li key={link.label}>
+                      <Link to={link.to} className="text-[13px] text-ink-2 hover:text-brand">
+                        {link.label}
+                      </Link>
+                    </li>
+                  ),
                 )}
-              </AnimatePresence>
+              </ul>
             </div>
-          </div>
+          ))}
+        </div>
+
+        <div className="mt-10 flex flex-col gap-2 border-t border-line pt-6 text-[12px] text-ink-3 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {new Date().getFullYear()} Larens · {RELEASE.license} 许可
+          </p>
+          <a
+            href="https://beian.miit.gov.cn/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-ink-2"
+          >
+            津ICP备2026002115号-2
+          </a>
         </div>
       </div>
     </footer>
