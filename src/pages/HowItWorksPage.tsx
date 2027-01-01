@@ -13,7 +13,7 @@ const SectionFigure: React.FC<{
   if (figure.kind === 'diagram') {
     return (
       <div className="mt-6 rounded-card bg-paper-2 p-5">
-        <MechanismDiagram />
+        <MechanismDiagram showLead={false} />
       </div>
     );
   }

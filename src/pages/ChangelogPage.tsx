@@ -1,20 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { changelog, changelogIntro, ERA_LABEL } from '../data/changelog';
+import { changelog, changelogIntro } from '../data/changelog';
+import { RELEASE } from '../data/downloads';
 import { PrimaryDownloadLink } from '../components/DownloadButton';
-
-const typeLabel: Record<'new' | 'fix' | 'optimize', string> = {
-  new: 'New',
-  fix: 'Fix',
-  optimize: 'Opt',
-};
-
-// 只换底色与字色，不再用 1px 描边胶囊
-const typeClass: Record<'new' | 'fix' | 'optimize', string> = {
-  new: 'bg-ok/10 text-ok',
-  fix: 'bg-amber/10 text-amber-deep',
-  optimize: 'bg-brand-soft text-brand',
-};
 
 const ChangelogPage: React.FC = () => {
   return (
@@ -40,29 +28,33 @@ const ChangelogPage: React.FC = () => {
               <div className="reveal pl-8 md:w-[112px] md:flex-shrink-0 md:pl-0 md:text-right">
                 <p className="font-mono text-s font-medium text-ink">{update.version}</p>
                 <p className="mt-0.5 text-xs text-ink-3">{update.date}</p>
-                <span className={`pill mt-2 ${update.era === 'assistant' ? '' : 'text-ink-3'}`}>
-                  <span className="pill-dot" aria-hidden="true" />
-                  {ERA_LABEL[update.era]}
-                </span>
               </div>
 
               <div className="reveal flex-1 rounded-card bg-white p-6 shadow-sh1">
-                <ul className="grid gap-3">
-                  {update.features.map((feature) => (
-                    <li key={feature.content} className="flex items-start gap-3">
-                      <span
-                        className={`mt-0.5 shrink-0 rounded-tag px-2 py-0.5 text-xs font-medium ${typeClass[feature.type]}`}
-                      >
-                        {typeLabel[feature.type]}
-                      </span>
-                      <span className="text-b text-ink-2">{feature.content}</span>
-                    </li>
-                  ))}
-                </ul>
+                <p className="text-b text-ink-2">{update.summary}</p>
+                {update.note && (
+                  <p className="mt-3.5 border-t border-line pt-3.5 text-tag leading-[1.7] text-ink-3">
+                    <span className="text-ink-4">服务端要求 · </span>
+                    {update.note}
+                  </p>
+                )}
               </div>
             </article>
           ))}
         </div>
+
+        <p className="mt-8 text-tag text-ink-3">
+          逐条的完整正文在
+          <a
+            href={RELEASE.releases}
+            target="_blank"
+            rel="noreferrer"
+            className="ml-1 text-brand hover:text-brand-dark"
+          >
+            GitHub Releases
+          </a>
+          。
+        </p>
 
         <div
           data-reveal
@@ -79,3 +71,4 @@ const ChangelogPage: React.FC = () => {
 };
 
 export default ChangelogPage;
+

@@ -1,96 +1,72 @@
 import React from 'react';
+import { MECHANISM } from '../../data/site';
 
-// B9 中文矢量图解（规范 5.4）：只有三色（墨 / 墨三 / 琥珀），描边 1.5，文字 ≥12px。
-// /how-it-works 的「三条路径」一节复用同一套图解语言。
-const MechanismDiagram: React.FC = () => (
-  <svg
-    viewBox="0 0 920 420"
-    className="diagram"
-    role="img"
-    aria-label="示意图：先想清楚，再动手去做，机器在你家里，结果回到同一条对话"
-  >
-    {/* 先想清楚 */}
-    <rect x="40" y="150" width="180" height="110" rx="12" fill="none" stroke="rgba(28,26,23,.16)" strokeWidth="1.5" />
-    <text x="130" y="196" textAnchor="middle" fontSize="13" fontWeight="500" fill="#1C1A17">
-      先想清楚
-    </text>
-    <text x="130" y="220" textAnchor="middle" fontSize="12.5" fill="rgba(28,26,23,.62)">
-      拆成几步 · 花多少
-    </text>
+// B9 三条路径：文字全部走 DOM，内联 SVG 只画竖轴的四段线与三个节点，图内没有 text。
+// 尺寸 64×324，行高 108×3，节点落在每行中线（54 / 162 / 270）。
+const SEGMENTS = ['M32 0V54', 'M32 54V162', 'M32 162V270', 'M32 270V324'];
+const NODES = [54, 162, 270];
+// 琥珀只给「写操作审批」这条支线：第三段线与第三个节点
+const ACCENT_ID = 'approve';
+const ACCENT_SEGMENT = 2;
+const ACCENT_NODE = 2;
 
-    {/* 动手去做：3 个方块，中间那个正在跑 */}
-    <rect x="280" y="150" width="200" height="110" rx="12" fill="none" stroke="rgba(28,26,23,.16)" strokeWidth="1.5" />
-    <text x="380" y="188" textAnchor="middle" fontSize="13" fontWeight="500" fill="#1C1A17">
-      动手去做
-    </text>
-    <rect x="322" y="206" width="24" height="24" rx="6" fill="none" stroke="rgba(28,26,23,.28)" strokeWidth="1.5" />
-    <rect x="368" y="206" width="24" height="24" rx="6" fill="#C97B33" opacity="0.9" />
-    <rect x="414" y="206" width="24" height="24" rx="6" fill="none" stroke="rgba(28,26,23,.28)" strokeWidth="1.5" />
-    <text x="380" y="250" textAnchor="middle" fontSize="12.5" fill="rgba(28,26,23,.62)">
-      同时跑几件
-    </text>
+type MechanismDiagramProps = {
+  /** /how-it-works 里已有小节标题，不再重复左侧标题列 */
+  showLead?: boolean;
+};
 
-    {/* 家里的闲置机器：虚线框 */}
-    <rect
-      x="540"
-      y="110"
-      width="300"
-      height="190"
-      rx="12"
-      fill="none"
-      stroke="rgba(28,26,23,.28)"
-      strokeWidth="1.5"
-      strokeDasharray="6 6"
-    />
-    <text x="690" y="142" textAnchor="middle" fontSize="13" fontWeight="500" fill="#1C1A17">
-      家里的闲置机器
-    </text>
-    <rect x="586" y="168" width="90" height="56" rx="8" fill="none" stroke="rgba(28,26,23,.28)" strokeWidth="1.5" />
-    <rect x="704" y="168" width="90" height="56" rx="8" fill="none" stroke="rgba(28,26,23,.16)" strokeWidth="1.5" />
-    <text x="631" y="201" textAnchor="middle" fontSize="12.5" fill="rgba(28,26,23,.74)">
-      你的电脑
-    </text>
-    <text x="749" y="201" textAnchor="middle" fontSize="12.5" fill="rgba(28,26,23,.38)">
-      闲着的算力
-    </text>
-    <text x="690" y="252" textAnchor="middle" fontSize="12.5" fill="rgba(28,26,23,.62)">
-      手机只是窗口
-    </text>
+const MechanismDiagram: React.FC<MechanismDiagramProps> = ({ showLead = true }) => (
+  <div className={`b9${showLead ? '' : ' is-compact'}`}>
+    {showLead && (
+      <div className="b9-lead">
+        <h2 className="b9-title">{MECHANISM.title}</h2>
+        <p className="b9-lede">{MECHANISM.subtitle}</p>
+      </div>
+    )}
 
-    {/* 连接线 */}
-    <path
-      className="stroke"
-      style={{ ['--len' as string]: 60 }}
-      d="M222 205 H272"
-      stroke="#C97B33"
-      strokeWidth="2"
-      strokeLinecap="round"
-      fill="none"
-    />
-    <path
-      className="stroke"
-      style={{ ['--len' as string]: 62 }}
-      d="M482 205 H532"
-      stroke="#C97B33"
-      strokeWidth="2"
-      strokeLinecap="round"
-      fill="none"
-    />
+    <svg
+      className="b9-spine"
+      viewBox="0 0 64 324"
+      width="64"
+      height="324"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {SEGMENTS.map((d, index) => (
+        <path
+          key={d}
+          className={`b9-line${index === ACCENT_SEGMENT ? ' is-accent' : ''}`}
+          d={d}
+          pathLength={1}
+          fill="none"
+        />
+      ))}
+      {NODES.map((cy, index) => (
+        <circle
+          key={cy}
+          className={`b9-node${index === ACCENT_NODE ? ' is-accent' : ''}`}
+          cx="32"
+          cy={cy}
+          r="2.5"
+        />
+      ))}
+    </svg>
 
-    {/* 回到同一条对话 */}
-    <path
-      className="stroke"
-      style={{ ['--len' as string]: 700 }}
-      d="M690 302 V360 H130 V268"
-      stroke="rgba(28,26,23,.28)"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      fill="none"
-    />
-    <text x="410" y="384" textAnchor="middle" fontSize="12.5" fill="rgba(28,26,23,.62)">
-      结果回到同一条对话，明天从这儿接着看
-    </text>
-  </svg>
+    <ol className="b9-rows">
+      {MECHANISM.cards.map((card, index) => (
+        <li key={card.id} className={`b9-row${card.id === ACCENT_ID ? ' is-accent' : ''}`}>
+          <span className="b9-index" aria-hidden="true">
+            {`0${index + 1}`}
+          </span>
+          <div>
+            <h3 className="b9-name">{card.title}</h3>
+            <p className="b9-desc">{card.body}</p>
+          </div>
+          <p className="b9-result">{card.not}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
 );
 
 export default MechanismDiagram;

@@ -106,10 +106,6 @@ export const MECHANISM = {
       not: '不会自动重试没把握的结果，也不会把挂起说成完成。',
     },
   ],
-  image: {
-    src: '/images/product/router-flow.svg',
-    alt: '三条处理路径示意图：直接回答 / 只读计划 / 写操作确认',
-  },
   boundary: '它不会替你决定哪些东西可以改；也不会把「正在等你」写成「已完成」。',
   cta: '读完整机制',
 };

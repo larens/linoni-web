@@ -31,7 +31,7 @@ const FinalCta: React.FC = () => (
         {recentUpdates.map((update) => (
           <li key={update.version} className="flex items-baseline gap-2 text-s text-ink-3">
             <span className="font-mono text-tag text-ink-4">{update.version}</span>
-            <span className="text-ink-2">{update.features[0].content}</span>
+            <span className="text-ink-2">{update.summary}</span>
           </li>
         ))}
       </ul>

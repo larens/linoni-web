@@ -201,6 +201,7 @@
   }
 
   /* ---------- 首屏（B1） ---------- */
+  /* 指针变量挂在区块上：三层视差分别落在媒体层与文案层，必须都能继承到 */
   .hero {
     position: relative;
     min-height: min(100svh, 820px);
@@ -209,22 +210,22 @@
     overflow: hidden;
     padding-top: 68px;
     background-color: var(--paper);
+    --mx: 0;
+    --my: 0;
   }
 
   .hero-media {
     position: absolute;
     inset: 0;
     overflow: hidden;
-    --mx: 0;
-    --my: 0;
   }
 
-  /* 第一层：背景反向 ±12px */
+  /* 第一层：背景反向 ±6px */
   .hero-shift {
     position: absolute;
     inset: -2%;
     will-change: transform;
-    transform: translate3d(calc(var(--mx) * -12px), calc(var(--my) * -8px + var(--py, 0) * 1px), 0);
+    transform: translate3d(calc(var(--mx) * -6px), calc(var(--my) * -6px + var(--py, 0) * 1px), 0);
     transition: transform 1100ms var(--ease-light);
   }
 
@@ -236,7 +237,7 @@
     object-position: 50% 46%;
   }
 
-  /* 第二层：光晕同向 ±36px */
+  /* 第二层：光晕同向 ±14px */
   .hero-glow {
     position: absolute;
     left: 50%;
@@ -247,7 +248,7 @@
     pointer-events: none;
     will-change: transform;
     background: radial-gradient(closest-side, rgba(255, 226, 178, 0.55), rgba(255, 226, 178, 0) 72%);
-    transform: translate3d(calc(var(--mx) * 36px), calc(var(--my) * 24px), 0);
+    transform: translate3d(calc(var(--mx) * 14px), calc(var(--my) * 14px), 0);
     transition: transform 900ms var(--ease-light);
   }
 
@@ -282,8 +283,8 @@
 
   .hero-copy {
     max-width: 580px;
-    /* 第三层：文案反向 ±4px，只提供「纸片浮起」的层次 */
-    transform: translate3d(calc(var(--mx) * -4px), calc(var(--my) * -3px), 0);
+    /* 第三层：文案反向 ±2px，只提供「纸片浮起」的层次 */
+    transform: translate3d(calc(var(--mx) * -2px), calc(var(--my) * -2px), 0);
   }
 
   .hero-pause {
@@ -727,6 +728,136 @@
   .is-in .diagram .stroke {
     stroke-dashoffset: 0;
   }
+
+  /* ---------- B9 三条路径：文字走 DOM，SVG 只画竖轴与节点 ---------- */
+  .b9 {
+    display: grid;
+    grid-template-columns: 220px 64px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .b9.is-compact {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .b9-lead {
+    grid-column: 1;
+    padding-top: 4px;
+  }
+
+  .b9-title {
+    margin: 0;
+    font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', serif;
+    font-size: 20px;
+    line-height: 1.55;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .b9-lede {
+    margin: 10px 0 0;
+    font-size: 13px;
+    line-height: 1.66;
+    color: var(--ink-3);
+  }
+
+  .b9-spine {
+    grid-column: 2;
+    display: block;
+  }
+
+  .b9.is-compact .b9-spine {
+    grid-column: 1;
+  }
+
+  .b9-rows {
+    grid-column: 3;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .b9.is-compact .b9-rows {
+    grid-column: 2;
+  }
+
+  /* 行高 108×3，节点落在每行中线；行间只留一根 hairline */
+  .b9-row {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 176px;
+    gap: 18px;
+    align-items: center;
+    min-height: 108px;
+    padding-left: 24px;
+  }
+
+  .b9-row + .b9-row {
+    border-top: 1px solid rgba(28, 26, 23, 0.1);
+  }
+
+  .b9-index {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.6;
+    letter-spacing: 0.06em;
+    color: var(--ink-4);
+  }
+
+  .b9-name {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .b9-desc {
+    margin: 6px 0 0;
+    font-size: 14.5px;
+    line-height: 1.62;
+    color: var(--ink-3);
+  }
+
+  .b9-result {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.62;
+    color: var(--ink-3);
+  }
+
+  .b9-line {
+    stroke: rgba(28, 26, 23, 0.18);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 1200ms var(--ease-light);
+  }
+
+  .is-in .b9-line {
+    stroke-dashoffset: 0;
+  }
+
+  .b9-node {
+    fill: rgba(28, 26, 23, 0.38);
+  }
+
+  /* 琥珀只给「写操作审批」这条支线 */
+  .b9-line.is-accent {
+    stroke: rgba(201, 123, 51, 0.62);
+  }
+
+  .b9-node.is-accent {
+    fill: #c97b33;
+  }
+
+  .b9-row.is-accent .b9-index {
+    color: #c97b33;
+  }
+
+  .b9-row.is-accent .b9-result {
+    color: #8e5320;
+  }
 }
 
 /* ============================================================
@@ -984,6 +1115,40 @@
   .ui-note {
     display: none;
   }
+
+  /* B9：移动端隐藏竖轴与编号列，结果落到说明下面，不做横向滚动 */
+  .b9,
+  .b9.is-compact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .b9-lead {
+    grid-column: 1;
+    padding-top: 0;
+  }
+
+  .b9-spine,
+  .b9.is-compact .b9-spine {
+    display: none;
+  }
+
+  .b9-rows,
+  .b9.is-compact .b9-rows {
+    grid-column: 1;
+    margin-top: 18px;
+  }
+
+  .b9-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    min-height: 0;
+    padding: 20px 0 22px;
+    align-items: start;
+  }
+
+  .b9-index {
+    display: none;
+  }
 }
 
 @media (max-width: 640px) {
@@ -1031,6 +1196,11 @@
   }
 
   .diagram .stroke {
+    stroke-dashoffset: 0 !important;
+  }
+
+  /* 降运动不降信息：线条与节点直接呈现完整状态 */
+  .b9-line {
     stroke-dashoffset: 0 !important;
   }
 

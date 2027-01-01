@@ -9,11 +9,27 @@ describe('版本号单一来源', () => {
     expect(changelog[0].version.replace(/^v/, '')).toBe(RELEASE.version);
   });
 
-  it('首页 B12 的更新摘要只取当前产品线（assistant 时期）', () => {
-    expect(recentUpdates.length).toBeGreaterThan(0);
-    expect(recentUpdates.length).toBeLessThanOrEqual(3);
-    expect(recentUpdates.every((item) => item.era === 'assistant')).toBe(true);
-    expect(recentUpdates.map((item) => item.version)).not.toContain('v3.0.1');
+  it('首页 B12 的更新摘要与 /changelog 同源，取前 3 条', () => {
+    expect(recentUpdates).toHaveLength(3);
+    expect(recentUpdates).toEqual(changelog.slice(0, 3));
+  });
+
+  it('更新日志只保留移动端的 5 条正式发布', () => {
+    expect(changelog.map((item) => item.version)).toEqual([
+      'v4.0.0',
+      'v3.1.1',
+      'v3.1.0',
+      'v3.0.0',
+      'v1.0.0',
+    ]);
+    expect(changelog.map((item) => item.date)).toEqual([
+      '2026/12/31',
+      '2026/12/14',
+      '2026/12/12',
+      '2026/11/29',
+      '2026/10/25',
+    ]);
+    expect(changelog.every((item) => item.summary.length > 0)).toBe(true);
   });
 });
 

@@ -21,6 +21,14 @@ const STILL = {
 
 type NetworkInformation = { saveData?: boolean; effectiveType?: string };
 
+// fastSeek 并非所有浏览器都实现了，写 currentTime 作为回退
+type SeekableVideo = HTMLVideoElement & { fastSeek?: (time: number) => void };
+
+// 点播放后这段时间内，指针拖动不把播放抢回去
+const SCRUB_GUARD_MS = 2500;
+// 目标与当前差值小于这个值就不写 currentTime，避免无意义的 seek
+const SEEK_EPSILON = 0.03;
+
 const readConnection = (): NetworkInformation => {
   const nav = navigator as Navigator & { connection?: NetworkInformation };
   return nav.connection ?? {};
@@ -80,6 +88,12 @@ const Hero: React.FC = () => {
   const [withVideo] = useState(() => canLoadVideo());
   const [videoSrc, setVideoSrc] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  // 视频可见性只看「有没有解出画面」：暂停或定格都不能退回静帧
+  const [videoReady, setVideoReady] = useState(false);
+
+  // 用户点过暂停 / 点过播放的时间戳：拖动与按钮共用同一套状态
+  const userPausedRef = useRef(false);
+  const resumeGuardRef = useRef(0);
 
   const still = isNarrow ? STILL.narrow : STILL.wide;
 
@@ -104,16 +118,93 @@ const Hero: React.FC = () => {
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !videoSrc) return;
-    const play = () => {
-      void video.play().then(
-        () => setIsPlaying(true),
-        () => setIsPlaying(false),
-      );
+    const onPlaying = () => setIsPlaying(true);
+    const onPause = () => setIsPlaying(false);
+    const onFrame = () => setVideoReady(true);
+    video.addEventListener('playing', onPlaying);
+    video.addEventListener('pause', onPause);
+    video.addEventListener('loadeddata', onFrame);
+    video.addEventListener('canplay', onFrame);
+    void video.play().then(
+      () => setIsPlaying(true),
+      () => setIsPlaying(false),
+    );
+    return () => {
+      video.removeEventListener('playing', onPlaying);
+      video.removeEventListener('pause', onPause);
+      video.removeEventListener('loadeddata', onFrame);
+      video.removeEventListener('canplay', onFrame);
     };
-    video.addEventListener('playing', () => setIsPlaying(true));
-    video.addEventListener('pause', () => setIsPlaying(false));
-    play();
   }, [videoSrc]);
+
+  // 指针横向拖动 = 逐帧翻页：进入首屏暂停并定位，移出恢复循环播放。
+  // 每帧最多一次 seek；readyState 不到 metadata 或差值 <30ms 都不写 currentTime。
+  useEffect(() => {
+    if (!withVideo || !videoSrc) return;
+    const section = sectionRef.current;
+    const video = videoRef.current as SeekableVideo | null;
+    if (!section || !video) return;
+    if (typeof window.matchMedia !== 'function') return;
+    // pointer:coarse 不绑定；reduced-motion 走静帧路径，这里也不绑定
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (window.matchMedia(REDUCE_QUERY).matches) return;
+
+    let frame = 0;
+    let target: number | null = null;
+
+    const commit = () => {
+      frame = 0;
+      if (target === null) return;
+      const next = target;
+      target = null;
+      if (video.readyState < 1) return;
+      if (Math.abs(video.currentTime - next) < SEEK_EPSILON) return;
+      if (typeof video.fastSeek === 'function') video.fastSeek(next);
+      else video.currentTime = next;
+    };
+
+    const onEnter = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      // 刚点过播放：先让它播完这两秒半
+      if (performance.now() < resumeGuardRef.current) return;
+      video.pause();
+    };
+
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      if (performance.now() < resumeGuardRef.current) return;
+      const duration = video.duration;
+      if (!duration || !Number.isFinite(duration)) return;
+      if (!video.paused && !userPausedRef.current) video.pause();
+      const rect = section.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+      target = ratio * duration;
+      if (!frame) frame = requestAnimationFrame(commit);
+    };
+
+    const onLeave = () => {
+      target = null;
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      // 用户自己按的暂停要保住；刚点播放的也不打断
+      if (userPausedRef.current) return;
+      if (performance.now() < resumeGuardRef.current) return;
+      void video.play().catch(() => setIsPlaying(false));
+    };
+
+    section.addEventListener('pointerenter', onEnter);
+    section.addEventListener('pointermove', onMove, { passive: true });
+    section.addEventListener('pointerleave', onLeave);
+
+    return () => {
+      section.removeEventListener('pointerenter', onEnter);
+      section.removeEventListener('pointermove', onMove);
+      section.removeEventListener('pointerleave', onLeave);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [withVideo, videoSrc]);
 
   // 三层指针视差：仅 (hover:hover) and (pointer:fine)，阻尼 lerp，停止输入即停 rAF
   useEffect(() => {
@@ -128,12 +219,14 @@ const Hero: React.FC = () => {
     let cx = 0;
     let cy = 0;
     let run = 0;
+    // 变量写在区块上，媒体层与文案层（兄弟节点）才能一起吃掉这组值
+    const host = sectionRef.current ?? media;
 
     const loop = () => {
       cx += (tx - cx) * 0.08;
       cy += (ty - cy) * 0.08;
-      media.style.setProperty('--mx', cx.toFixed(4));
-      media.style.setProperty('--my', cy.toFixed(4));
+      host.style.setProperty('--mx', cx.toFixed(4));
+      host.style.setProperty('--my', cy.toFixed(4));
       run = Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001 ? requestAnimationFrame(loop) : 0;
     };
 
@@ -196,8 +289,14 @@ const Hero: React.FC = () => {
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
+      userPausedRef.current = false;
+      // 手动播放后 2.5 秒内，指针拖动不把播放抢回去
+      resumeGuardRef.current = performance.now() + SCRUB_GUARD_MS;
       void video.play().then(() => setIsPlaying(true), () => setIsPlaying(false));
     } else {
+      userPausedRef.current = true;
+      // 显式暂停是更新的意图，撤掉播放保护窗，拖动立刻能翻帧
+      resumeGuardRef.current = 0;
       video.pause();
       setIsPlaying(false);
     }
@@ -226,7 +325,7 @@ const Hero: React.FC = () => {
             <video
               ref={videoRef}
               className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[700ms] ${
-                isPlaying ? 'opacity-100' : 'opacity-0'
+                videoReady ? 'opacity-100' : 'opacity-0'
               }`}
               muted
               loop
