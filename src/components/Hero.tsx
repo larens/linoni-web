@@ -21,9 +21,6 @@ const STILL = {
 
 type NetworkInformation = { saveData?: boolean; effectiveType?: string };
 
-// fastSeek 并非所有浏览器都实现了，写 currentTime 作为回退
-type SeekableVideo = HTMLVideoElement & { fastSeek?: (time: number) => void };
-
 // 点播放后这段时间内，指针拖动不把播放抢回去
 const SCRUB_GUARD_MS = 2500;
 // 目标与当前差值小于这个值就不写 currentTime，避免无意义的 seek
@@ -137,12 +134,13 @@ const Hero: React.FC = () => {
     };
   }, [videoSrc]);
 
-  // 指针横向拖动 = 逐帧翻页：进入首屏暂停并定位，移出恢复循环播放。
-  // 每帧最多一次 seek；readyState 不到 metadata 或差值 <30ms 都不写 currentTime。
+  // 指针横向拖动 = 逐帧定位：进入首屏暂停并定位，移出恢复循环播放。
+  // 只写 currentTime（精确到帧），不用 fastSeek：往复版关键帧是 0.5s 一格，
+  // fastSeek 会吸附到关键帧，暂停态在部分浏览器上还不重绘，看起来就是「不跟手」。
   useEffect(() => {
     if (!withVideo || !videoSrc) return;
     const section = sectionRef.current;
-    const video = videoRef.current as SeekableVideo | null;
+    const video = videoRef.current;
     if (!section || !video) return;
     if (typeof window.matchMedia !== 'function') return;
     // pointer:coarse 不绑定；reduced-motion 走静帧路径，这里也不绑定
@@ -150,17 +148,38 @@ const Hero: React.FC = () => {
     if (window.matchMedia(REDUCE_QUERY).matches) return;
 
     let frame = 0;
-    let target: number | null = null;
+    let pending: number | null = null;
 
-    const commit = () => {
+    const totalTime = () => {
+      const value = video.duration;
+      return Number.isFinite(value) && value > 0 ? value : 0;
+    };
+
+    const flush = () => {
       frame = 0;
-      if (target === null) return;
-      const next = target;
-      target = null;
+      if (pending === null) return;
+      // metadata 没到就先留着，等 loadeddata / canplay 再来一次
       if (video.readyState < 1) return;
+      // 上一帧的精确定位还没走完：目标留到 seeked 之后再落，避免 seek 堆积
+      if (video.seeking) return;
+      const next = pending;
+      pending = null;
       if (Math.abs(video.currentTime - next) < SEEK_EPSILON) return;
-      if (typeof video.fastSeek === 'function') video.fastSeek(next);
-      else video.currentTime = next;
+      video.currentTime = next;
+    };
+
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(flush);
+    };
+
+    // 横向位置按比例映射到整条 9.533s 时间轴（往复版里正播与倒播各占一半）
+    const seekToPointer = (clientX: number) => {
+      const total = totalTime();
+      if (!total) return;
+      const rect = section.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+      pending = ratio * total;
+      schedule();
     };
 
     const onEnter = (event: PointerEvent) => {
@@ -168,22 +187,18 @@ const Hero: React.FC = () => {
       // 刚点过播放：先让它播完这两秒半
       if (performance.now() < resumeGuardRef.current) return;
       video.pause();
+      seekToPointer(event.clientX);
     };
 
     const onMove = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') return;
       if (performance.now() < resumeGuardRef.current) return;
-      const duration = video.duration;
-      if (!duration || !Number.isFinite(duration)) return;
       if (!video.paused && !userPausedRef.current) video.pause();
-      const rect = section.getBoundingClientRect();
-      const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
-      target = ratio * duration;
-      if (!frame) frame = requestAnimationFrame(commit);
+      seekToPointer(event.clientX);
     };
 
     const onLeave = () => {
-      target = null;
+      pending = null;
       if (frame) {
         cancelAnimationFrame(frame);
         frame = 0;
@@ -194,14 +209,28 @@ const Hero: React.FC = () => {
       void video.play().catch(() => setIsPlaying(false));
     };
 
+    const onSeeked = () => {
+      if (pending !== null) schedule();
+    };
+
+    const onLoaded = () => {
+      if (pending !== null) schedule();
+    };
+
     section.addEventListener('pointerenter', onEnter);
     section.addEventListener('pointermove', onMove, { passive: true });
     section.addEventListener('pointerleave', onLeave);
+    video.addEventListener('seeked', onSeeked);
+    video.addEventListener('loadeddata', onLoaded);
+    video.addEventListener('canplay', onLoaded);
 
     return () => {
       section.removeEventListener('pointerenter', onEnter);
       section.removeEventListener('pointermove', onMove);
       section.removeEventListener('pointerleave', onLeave);
+      video.removeEventListener('seeked', onSeeked);
+      video.removeEventListener('loadeddata', onLoaded);
+      video.removeEventListener('canplay', onLoaded);
       if (frame) cancelAnimationFrame(frame);
     };
   }, [withVideo, videoSrc]);

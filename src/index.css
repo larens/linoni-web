@@ -97,6 +97,10 @@
     font-family: -apple-system, 'SF Pro Display', 'PingFang SC', 'HarmonyOS Sans SC',
       'MiSans', 'Noto Sans SC', sans-serif;
     font-weight: 600;
+  }
+
+  /* 默认两行均衡；.b10-title 要按逗号断行，单独退出 */
+  :where(h1, h2, h3):not(.b10-title) {
     text-wrap: balance;
   }
 
@@ -935,6 +939,41 @@
     color: #8e5320;
   }
 
+  /* ---------- B10 两栏：左边承诺，右边两张图示 ---------- */
+  .b10-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.94fr);
+    gap: 72px;
+    align-items: start;
+  }
+
+  .b10-cards {
+    display: grid;
+    gap: 16px;
+    margin-top: 40px;
+  }
+
+  /* 标题按逗号断行：8.1em 刚好放下「它不是长在云上，」，balance 会拆开「云 / 上」 */
+  .b10-title {
+    max-width: 8.1em;
+    text-wrap: normal;
+  }
+
+  .b10-figs {
+    display: grid;
+    gap: 24px;
+  }
+
+  .b10-fig {
+    margin: 0;
+  }
+
+  /* 图内标注跟着视图比例缩，桌面 12.5，窄屏按缩放手感放大一档 */
+  .b10-fig text {
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
   /* ---------- B12 收口（主张 / 两栏对照 / 按钮 / 脚注） ---------- */
   .final-title {
     max-width: 16em;
@@ -1377,6 +1416,25 @@
 
   .b9-index {
     display: none;
+  }
+
+  /* B10：单列，先文本后图示 */
+  .b10-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+
+  .b10-cards {
+    margin-top: 32px;
+  }
+
+  .b10-figs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .b10-fig text {
+    font-size: 22px;
   }
 
   /* B12：两栏转单列，竖线换成上下各内缩 24px 的横线 */
