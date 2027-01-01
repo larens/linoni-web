@@ -934,6 +934,123 @@
   .b9-row.is-accent .b9-result {
     color: #8e5320;
   }
+
+  /* ---------- B12 收口（主张 / 两栏对照 / 按钮 / 脚注） ---------- */
+  .final-title {
+    max-width: 16em;
+    margin: 0;
+  }
+
+  .final-compare {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 64px;
+  }
+
+  /* 中间 1px 竖线，上下各内缩 2px；入场时 scaleY 0→1 */
+  .final-compare::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 2px;
+    bottom: 2px;
+    width: 1px;
+    background-color: var(--line);
+    transform: scaleY(0);
+    transform-origin: 50% 0;
+    transition: transform 600ms var(--ease-enter);
+  }
+
+  .is-in .final-compare::before {
+    transform: scaleY(1);
+  }
+
+  .final-col {
+    padding: 0 56px;
+  }
+
+  .final-col:first-child {
+    padding-left: 0;
+  }
+
+  .final-col:last-child {
+    padding-right: 0;
+  }
+
+  .final-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 48px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+  }
+
+  .final-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background-color: #8a8f98;
+    box-shadow: 0 0 0 3px rgba(138, 143, 152, 0.16);
+  }
+
+  .final-col:last-child .final-dot {
+    background-color: #c97b33;
+    box-shadow: 0 0 0 3px rgba(201, 123, 51, 0.16);
+  }
+
+  .final-col-title {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.5;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .final-col-body {
+    margin: 12px 0 0;
+    max-width: 22em;
+    font-size: 16px;
+    line-height: 1.69;
+    color: var(--ink-3);
+  }
+
+  .final-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-top: 52px;
+  }
+
+  /* 次动作不占按钮位：52 高的文字链，悬停右移 2px */
+  .final-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 52px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--brand);
+    transition: transform 220ms var(--ease-standard), color 220ms var(--ease-standard);
+  }
+
+  .final-link:hover {
+    transform: translateX(2px);
+    color: var(--brand-dark);
+  }
+
+  /* 更新日志降级成一行，不再占卡片 */
+  .final-note {
+    margin: 36px 0 0;
+    text-align: right;
+    font-size: 11.5px;
+    line-height: 18px;
+    color: var(--ink-4);
+  }
 }
 
 /* ============================================================
@@ -1023,6 +1140,42 @@
 .stagger > *:nth-child(4) { transition-delay: 210ms; }
 .stagger > *:nth-child(5) { transition-delay: 280ms; }
 .stagger > *:nth-child(6) { transition-delay: 350ms; }
+
+/* B12 收口：主张 420ms，两栏 y16 淡入 700ms（stagger 80ms），按钮 420ms 延迟 200ms */
+.final-title,
+.final-col,
+.final-actions,
+.final-note {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.is-in .final-title {
+  animation: finalIn 420ms var(--ease-enter) 60ms forwards;
+}
+
+.is-in .final-col {
+  animation: finalIn 700ms var(--ease-enter) 120ms forwards;
+}
+
+.is-in .final-col:nth-child(2) {
+  animation-delay: 200ms;
+}
+
+.is-in .final-actions {
+  animation: finalIn 420ms var(--ease-enter) 200ms forwards;
+}
+
+.is-in .final-note {
+  animation: finalIn 420ms var(--ease-enter) 260ms forwards;
+}
+
+@keyframes finalIn {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 
 /* 悬停微交互：按钮 / 卡片 / 链接箭头 */
 .btn-primary:hover {
@@ -1225,6 +1378,79 @@
   .b9-index {
     display: none;
   }
+
+  /* B12：两栏转单列，竖线换成上下各内缩 24px 的横线 */
+  .final-title {
+    max-width: none;
+    font-size: 30px;
+    line-height: 1.2;
+  }
+
+  .final-compare {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 40px;
+  }
+
+  .final-compare::before {
+    display: none;
+  }
+
+  .final-col,
+  .final-col:first-child,
+  .final-col:last-child {
+    padding: 0;
+  }
+
+  .final-col + .final-col {
+    position: relative;
+    margin-top: 32px;
+    padding-top: 32px;
+  }
+
+  .final-col + .final-col::before {
+    content: '';
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 0;
+    height: 1px;
+    background-color: var(--line);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 600ms var(--ease-enter);
+  }
+
+  .is-in .final-col + .final-col::before {
+    transform: scaleX(1);
+  }
+
+  .final-label {
+    margin-bottom: 32px;
+  }
+
+  .final-col-title {
+    font-size: 19px;
+  }
+
+  .final-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 36px;
+  }
+
+  .final-primary {
+    width: 100%;
+  }
+
+  /* 主按钮在收口块里固定 52 高，不被 ≤640 的通用按钮规则压到 50 */
+  .btn.final-primary {
+    height: 52px;
+  }
+
+  .final-link {
+    align-self: flex-start;
+  }
 }
 
 @media (max-width: 640px) {
@@ -1253,8 +1479,18 @@
   .reveal,
   .rail-item,
   .stagger > *,
-  .ui-card {
+  .ui-card,
+  .final-title,
+  .final-col,
+  .final-actions,
+  .final-note {
     opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* 分隔线直接呈现终态 */
+  .final-compare::before,
+  .final-col + .final-col::before {
     transform: none !important;
   }
 

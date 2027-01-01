@@ -142,7 +142,23 @@ export const DEPLOY = {
 };
 
 export const FINAL_CTA = {
-  title: '把日程、任务和记忆，交回一条时间线。',
-  sub: '还能自己跑在自己家的机器上，想停就停。',
+  title: '手机上随时找它，东西一直在家。',
+  // 两栏对照：栏内只有标签、标题、说明三行
+  columns: [
+    {
+      id: 'hand',
+      label: '在手上',
+      title: '一句话就开工',
+      body: '不用打开电脑，人在外面也一样。',
+    },
+    {
+      id: 'home',
+      label: '在家里',
+      title: '本来就在那儿',
+      body: '日程、任务和记忆，都在你自己那台机器里。',
+    },
+  ],
+  primaryCta: '下载 Android 版',
+  secondaryCta: '怎么装',
   changelogNote: '还在迭代，改动都写在明面上',
 };

@@ -75,8 +75,14 @@ const HomePage: React.FC = () => {
         <DeployBlock />
       </SectionShell>
 
-      {/* B12 收口 */}
-      <SectionShell id="final" tone="paper2" padding="py-24 md:py-[120px]">
+      {/* B12 收口:主张 → 两栏对照 → 按钮 → 一行脚注 */}
+      <SectionShell
+        id="final"
+        tone="paper2"
+        padding="pt-[72px] pb-16 min-[981px]:pt-[120px] min-[981px]:pb-24"
+        className="border-t border-line"
+        reveal
+      >
         <FinalCta />
       </SectionShell>
     </>
