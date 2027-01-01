@@ -335,10 +335,8 @@ const Hero: React.FC = () => {
               tabIndex={-1}
             >
               {videoSrc && (
-                <>
-                  <source src="/assets/hero/hero-2x1-1080-av1.mp4" type='video/mp4; codecs="av01.0.05M.08"' />
-                  <source src="/assets/hero/hero-2x1-1080-h264.mp4" type="video/mp4" />
-                </>
+                // 首尾相接的往复版：正播 + 倒播已拼成一条，浏览器只需老实循环（不支持负 playbackRate）
+                <source src="/assets/hero/hero-2x1-1080-h264-loop.mp4" type="video/mp4" />
               )}
             </video>
           )}
