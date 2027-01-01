@@ -38,7 +38,7 @@ const Header: React.FC = () => {
         <Link to="/" className="flex shrink-0 items-center gap-[9px]">
           <img src={BRAND.logo} alt="" className="h-5 w-5" />
           <span
-            className={`serif text-[15px] leading-none tracking-[0.01em] ${
+            className={`font-display font-semibold text-[15px] leading-none tracking-[0.01em] ${
               overNight ? 'text-white' : 'text-ink'
             }`}
           >

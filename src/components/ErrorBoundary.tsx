@@ -22,7 +22,7 @@ class ErrorBoundary extends React.Component<React.PropsWithChildren, ErrorBounda
     return (
       <div className="mx-auto flex min-h-screen max-w-[720px] flex-col justify-center px-6 py-16">
         <p className="font-mono text-tag text-ink-3">出错了</p>
-        <h1 className="serif mt-3 text-lead text-ink">
+        <h1 className="mt-3 text-lead text-ink">
           这一页没能加载出来
         </h1>
         <p className="mt-3 text-b text-ink-2">

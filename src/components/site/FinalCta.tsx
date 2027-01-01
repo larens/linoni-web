@@ -9,7 +9,7 @@ const FinalCta: React.FC = () => (
   <div>
     <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
       <div className="max-w-[34em]">
-        <h2 className="serif text-d2 text-ink">{FINAL_CTA.title}</h2>
+        <h2 className="text-d2 text-ink">{FINAL_CTA.title}</h2>
         <p className="mt-3.5 text-b text-ink-2">{FINAL_CTA.sub}</p>
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">

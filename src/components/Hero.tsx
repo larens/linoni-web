@@ -362,7 +362,7 @@ const Hero: React.FC = () => {
             <span className="pill-dot" aria-hidden="true" />
             {HERO.kicker}
           </span>
-          <h1 className="serif mt-6 text-d1 text-ink rise d2">{HERO.title}</h1>
+          <h1 className="mt-6 text-d1 text-ink rise d2">{HERO.title}</h1>
           <p className="mt-[22px] max-w-[24em] text-b text-ink-2 rise d3">{HERO.subtitle}</p>
           <div className="mt-[34px] flex flex-wrap items-center gap-3 rise d4">
             <PrimaryDownloadLink className="w-full sm:w-auto" label={HERO.primaryCta} />

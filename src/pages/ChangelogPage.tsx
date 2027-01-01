@@ -10,7 +10,7 @@ const ChangelogPage: React.FC = () => {
       <div className="shell">
         <header className="max-w-[720px]">
           <p className="text-tag tracking-[0.16em] text-ink-3">更新日志</p>
-          <h1 className="serif mt-3 text-page text-ink">{changelogIntro.title}</h1>
+          <h1 className="mt-3 text-page text-ink">{changelogIntro.title}</h1>
           <p className="mt-4 text-b text-ink-2">{changelogIntro.lede}</p>
         </header>
 

@@ -15,13 +15,14 @@ const DataDiagram: React.FC = () => (
     {/* 手机 */}
     <rect x="60" y="96" width="140" height="204" rx="16" fill="none" stroke="rgba(255,255,255,.28)" strokeWidth="1.5" />
     <rect x="104" y="112" width="52" height="6" rx="3" fill="rgba(255,255,255,.18)" />
-    <text x="130" y="330" textAnchor="middle" fontSize="12.5" fill="rgba(255,255,255,.62)">
-      手机 · 只是窗口
+    <text x="130" y="330" textAnchor="middle" fontSize="12.5" fontWeight="500" fill="rgba(255,255,255,.86)">
+      手机
+      <tspan fill="rgba(255,255,255,.56)"> · 只是窗口</tspan>
     </text>
 
     {/* 家里的机器 */}
     <rect x="330" y="70" width="330" height="240" rx="16" fill="none" stroke="rgba(255,255,255,.28)" strokeWidth="1.5" />
-    <text x="495" y="104" textAnchor="middle" fontSize="13" fontWeight="500" fill="#ffffff">
+    <text x="495" y="104" textAnchor="middle" fontSize="12.5" fontWeight="500" fill="rgba(255,255,255,.86)">
       你家里那台电脑
     </text>
     {[
@@ -31,7 +32,7 @@ const DataDiagram: React.FC = () => (
     ].map((row) => (
       <g key={row.label}>
         <rect x="368" y={row.y} width="254" height="34" rx="8" fill="rgba(255,255,255,.05)" />
-        <text x="388" y={row.y + 23} fontSize="12.5" fill="rgba(255,255,255,.8)">
+        <text x="388" y={row.y + 23} fontSize="12.5" fontWeight="500" fill="rgba(255,255,255,.86)">
           {row.label}
         </text>
         <circle cx="600" cy={row.y + 17} r="3" fill="#C97B33" />
@@ -58,10 +59,10 @@ const DataDiagram: React.FC = () => (
       strokeLinecap="round"
       fill="none"
     />
-    <text x="840" y="192" textAnchor="middle" fontSize="12.5" fill="rgba(255,255,255,.38)">
+    <text x="840" y="192" textAnchor="middle" fontSize="12.5" fontWeight="500" fill="rgba(255,255,255,.56)">
       没有
     </text>
-    <text x="840" y="212" textAnchor="middle" fontSize="12.5" fill="rgba(255,255,255,.38)">
+    <text x="840" y="212" textAnchor="middle" fontSize="12.5" fontWeight="500" fill="rgba(255,255,255,.56)">
       我们的
     </text>
   </svg>
@@ -73,7 +74,7 @@ const ServerOwnedBlock: React.FC = () => {
   return (
     <div>
       <div className="max-w-[760px]">
-        <h2 className="serif text-d2 text-ink">{SERVER_OWNED.title}</h2>
+        <h2 className="text-d2 text-ink">{SERVER_OWNED.title}</h2>
       </div>
 
       <div data-reveal className="stagger mt-10 grid gap-4 sm:grid-cols-2">

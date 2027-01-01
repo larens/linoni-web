@@ -129,7 +129,7 @@ const DocsPage: React.FC = () => {
 
   const renderDashboard = () => (
     <div>
-      <h1 className="serif text-page text-ink">帮助中心</h1>
+      <h1 className="text-page text-ink">帮助中心</h1>
       <p className="mt-4 max-w-[620px] text-b text-ink-2">
         安装、连接、审批与记忆的说明都在这里。找不到答案时，去 GitHub 提一个 issue。
       </p>
@@ -188,7 +188,7 @@ const DocsPage: React.FC = () => {
       </div>
 
       <div className="mt-14 border-t border-line pt-8">
-        <h2 className="serif text-d2 text-ink">热门文档</h2>
+        <h2 className="text-d2 text-ink">热门文档</h2>
         <div className="mt-5 grid gap-x-10 gap-y-1 md:grid-cols-2">
           {helpDocs.slice(0, 6).map((doc) => (
             <button

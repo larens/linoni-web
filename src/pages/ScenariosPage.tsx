@@ -3,13 +3,14 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { scenarios } from '../data/scenarios';
 import { PrimaryDownloadLink } from '../components/DownloadButton';
+import { FigMark } from '../components/site/FigureCaption';
 
 const ScenariosPage: React.FC = () => (
   <div className="bg-paper pb-24 pt-[120px]">
     <div className="shell">
       <header className="max-w-[720px]">
         <p className="text-tag tracking-[0.16em] text-ink-3">助理的一天</p>
-        <h1 className="serif mt-3 text-page text-ink">它在一天里的六个位置</h1>
+        <h1 className="mt-3 text-page text-ink">它在一天里的六个位置</h1>
         <p className="mt-4 text-b text-ink-2">
           不是六个功能，是同一条时间线上的六个时刻。往下就是它替你接住的一天。
         </p>
@@ -38,16 +39,14 @@ const ScenariosPage: React.FC = () => (
                     decoding="async"
                   />
                 </picture>
-                <figcaption className="shot-cap">
-                  <b>{scenario.photo.caption[0]}</b>
-                </figcaption>
+                <FigMark caption={scenario.photo.caption} showDesc={false} />
               </figure>
 
               <div className="mt-4 flex items-baseline gap-3">
                 <span className="font-mono text-tag text-amber">{scenario.time}</span>
                 <span className="text-tag text-ink-3">{scenario.line}</span>
               </div>
-              <h2 className="serif mt-1.5 text-b text-ink transition-colors group-hover:text-brand">
+              <h2 className="mt-1.5 text-b font-medium text-ink transition-colors group-hover:text-brand">
                 {scenario.title}
               </h2>
             </Link>

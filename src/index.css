@@ -75,18 +75,28 @@
     min-height: 100vh;
     background-color: #fbfaf7;
     color: #1c1a17;
-    font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
-      'HarmonyOS Sans SC', 'Noto Sans CJK SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    /* 只走系统字体：不加载任何字体文件，Windows 缺 600 时再加 62 字子集 */
+    font-family: -apple-system, 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans',
+      'Noto Sans SC', sans-serif;
     font-size: 16px;
-    line-height: 1.7;
+    line-height: 1.69;
+    /* 数字一律等宽，避免时间与编号在等宽格子外跳动 */
+    font-variant-numeric: tabular-nums;
+    /* 系统字体已带 600 时不做伪粗体；中文标点只挤压全角空格 */
+    font-synthesis-weight: none;
+    text-spacing-trim: space-all;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
 
+  /* 标题统一走 display 栈 + 600；字距按字阶给，28px 以上才收 */
   h1,
   h2,
   h3 {
+    font-family: -apple-system, 'SF Pro Display', 'PingFang SC', 'HarmonyOS Sans SC',
+      'MiSans', 'Noto Sans SC', sans-serif;
+    font-weight: 600;
     text-wrap: balance;
   }
 
@@ -106,11 +116,6 @@
     max-width: 1180px;
     margin-inline: auto;
     padding-inline: 24px;
-  }
-
-  .serif {
-    font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Noto Serif CJK SC', 'Songti SC', serif;
-    font-weight: 500;
   }
 
   /* ---------- 按钮（高 52 / 内距 24 / 15 500） ---------- */
@@ -392,8 +397,8 @@
   .rail-label {
     display: block;
     margin-top: 10px;
-    font-size: 14.5px;
-    line-height: 1.62;
+    font-size: 14px;
+    line-height: 1.6;
     color: var(--ink-2);
     transition: color 200ms var(--ease-standard), transform 300ms var(--ease-enter);
     text-wrap: balance;
@@ -444,13 +449,14 @@
     order: 1;
   }
 
-  /* 引述：左竖线用光色 45%，不用琥珀实色 */
+  /* 引述：19 / 1.62 / 500；左竖线用光色 45%，不用琥珀实色 */
   .scene-quote {
     margin: 22px 0 0;
     padding-left: 20px;
     border-left: 2px solid color-mix(in srgb, var(--rule, #c97b33) 45%, transparent);
-    font-size: 20px;
-    line-height: 1.72;
+    font-size: 19px;
+    line-height: 1.62;
+    font-weight: 500;
     color: var(--ink);
     max-width: 25em;
   }
@@ -487,8 +493,8 @@
 
   .steps p {
     margin: 0;
-    font-size: 15.5px;
-    line-height: 1.72;
+    font-size: 16px;
+    line-height: 1.69;
     color: var(--ink-2);
   }
 
@@ -527,46 +533,115 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 40%, var(--veil, rgba(251, 250, 247, 0.28)) 100%);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 40%, var(--veil, rgba(251, 250, 247, 0.28)) 100%),
+      linear-gradient(0deg, rgba(251, 250, 247, 0.86) 0%, rgba(251, 250, 247, 0.52) 14%, rgba(251, 250, 247, 0) 34%);
   }
 
-  /* 顶部两枚图注胶囊 */
-  .shot-cap {
-    position: absolute;
-    left: 14px;
-    top: 14px;
-    z-index: 2;
+  /* ---------- 图注系统 ----------
+     A 图题 / B 旁注 / C 图内标注 / D 出处。
+     左缘与图片内容边缘对齐，不居中、不斜体，图注里不放链接。
+     与图间距：图片 12px，DOM 图表 24px。 */
+
+  /* A 图题：14 / 21 / 600，前挂两位等宽编号；只给正文点名的图 */
+  .fig-title {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-  }
-
-  .shot-cap b,
-  .shot-cap span {
-    display: inline-flex;
-    align-items: center;
-    height: 24px;
-    padding: 0 10px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    letter-spacing: 0.02em;
-    font-weight: 400;
-    background-color: rgba(255, 255, 255, 0.8);
-    color: rgba(28, 26, 23, 0.78);
-    backdrop-filter: blur(10px) saturate(1.2);
-    box-shadow: 0 1px 2px rgba(30, 24, 14, 0.06);
-  }
-
-  .shot-cap b {
-    background-color: rgba(255, 255, 255, 0.92);
+    gap: 8px;
+    margin: 12px 0 0;
+    font-size: 14px;
+    line-height: 21px;
+    font-weight: 600;
     color: var(--ink);
-    font-weight: 500;
+    text-align: left;
   }
 
-  .shot-cap span {
-    background-color: rgba(255, 255, 255, 0.6);
-    color: rgba(28, 26, 23, 0.6);
+  .fig-num {
+    flex: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 21px;
+    letter-spacing: 0.04em;
+    color: var(--ink-4);
+  }
+
+  /* B 旁注：14 / 23.8 / 400，多条之间 6px；所有图都能挂 */
+  .fig-note {
+    display: grid;
+    gap: 6px;
+    margin: 12px 0 0;
+    font-size: 14px;
+    line-height: 1.7;
+    font-weight: 400;
+    color: var(--ink-2);
+    text-align: left;
+  }
+
+  /* D 出处：11.5 / 18，前置 20×1px hairline */
+  .fig-source {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 0;
+    font-size: 11.5px;
+    line-height: 18px;
+    color: var(--ink-4);
+    text-align: left;
+  }
+
+  .fig-source::before {
+    content: '';
+    flex: none;
+    width: 20px;
+    height: 1px;
+    background-color: currentColor;
+    opacity: 0.8;
+  }
+
+  /* C 图内标注：12.5 / 17.5 / 500，「对象 · 解释」两段式，压在图上 */
+  .fig-mark {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 2;
+    display: grid;
+    gap: 2px;
+    font-size: 12.5px;
+    line-height: 17.5px;
+    font-weight: 500;
+    color: rgba(28, 26, 23, 0.86);
+    text-align: left;
+  }
+
+  .fig-mark-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 6px;
+  }
+
+  /* 奇偶镜像：界面卡落到左边时，标注跟着挪到右下，避免被卡片压住 */
+  .scene.flip .fig-mark {
+    left: auto;
+    right: 16px;
+    text-align: right;
+  }
+
+  .scene.flip .fig-mark-line {
+    justify-content: flex-end;
+  }
+
+  .fig-mark-num,
+  .fig-mark-desc {
+    color: rgba(28, 26, 23, 0.56);
+  }
+
+  /* 深色底换白：.86 / .56 */
+  .is-night .fig-mark {
+    color: rgba(255, 255, 255, 0.86);
+  }
+
+  .is-night .fig-mark-num,
+  .is-night .fig-mark-desc {
+    color: rgba(255, 255, 255, 0.56);
   }
 
   /* ---------- 界面卡（306 宽 · 16 圆角 · sh-3 · 抬起 6°） ---------- */
@@ -660,7 +735,8 @@
     right: 0;
     bottom: -78px;
     text-align: right;
-    font-size: 11px;
+    font-size: 11.5px;
+    line-height: 18px;
     color: var(--ink-4);
     letter-spacing: 0.02em;
   }
@@ -686,7 +762,7 @@
   .data-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 14.5px;
+    font-size: 14px;
     line-height: 1.9;
   }
 
@@ -747,17 +823,17 @@
 
   .b9-title {
     margin: 0;
-    font-family: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', serif;
-    font-size: 20px;
-    line-height: 1.55;
+    font-size: 21px;
+    line-height: 1.62;
     font-weight: 500;
+    letter-spacing: 0;
     color: var(--ink);
   }
 
   .b9-lede {
     margin: 10px 0 0;
-    font-size: 13px;
-    line-height: 1.66;
+    font-size: 14px;
+    line-height: 1.6;
     color: var(--ink-3);
   }
 
@@ -813,15 +889,15 @@
 
   .b9-desc {
     margin: 6px 0 0;
-    font-size: 14.5px;
-    line-height: 1.62;
+    font-size: 14px;
+    line-height: 1.6;
     color: var(--ink-3);
   }
 
   .b9-result {
     margin: 0;
-    font-size: 13px;
-    line-height: 1.62;
+    font-size: 12.5px;
+    line-height: 1.6;
     color: var(--ink-3);
   }
 
@@ -1088,7 +1164,7 @@
 
   .scene-quote {
     font-size: 18px;
-    line-height: 1.72;
+    line-height: 1.62;
     padding-left: 16px;
   }
 

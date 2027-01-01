@@ -47,7 +47,7 @@ const HomePage: React.FC = () => {
       {/* B2 一天的时间线索引：96 / 100，下边距比上边距多 4% */}
       <SectionShell className="border-b border-line" padding="pt-24 pb-[100px]">
         <div className="max-w-[680px]">
-          <h2 className="serif text-d2 text-ink">{TIMELINE_INDEX.title}</h2>
+          <h2 className="text-d2 text-ink">{TIMELINE_INDEX.title}</h2>
           <p className="mt-3.5 text-b text-ink-3">{TIMELINE_INDEX.subtitle}</p>
         </div>
         <TimeIndex activeId={activeId} />

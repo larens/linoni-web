@@ -8,7 +8,7 @@ export type MechanismSection = {
   doesNot: string;
   extra?: string;
   // 图解用中文矢量图；照片复用场景摄影（4:5）
-  figure?: { kind: 'diagram' } | { kind: 'photo'; scenarioId: 'morning' | 'approve' | 'review'; caption: string };
+  figure?: { kind: 'diagram'; caption: string } | { kind: 'photo'; scenarioId: 'morning' | 'approve' | 'review'; caption: string };
 };
 
 export const mechanismSections: MechanismSection[] = [
@@ -19,7 +19,7 @@ export const mechanismSections: MechanismSection[] = [
     does:
       '简单问题直接回答；复杂只读目标先出计划；有副作用的动作先生成审批卡。三条路径共用同一条主会话。',
     doesNot: '不会未经批准就创建任务或消耗 token。',
-    figure: { kind: 'diagram' },
+    figure: { kind: 'diagram', caption: '三条路径共用同一条主会话；写操作在批准之前不创建任务。' },
   },
   {
     id: 'architecture',

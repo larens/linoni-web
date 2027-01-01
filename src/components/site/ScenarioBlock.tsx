@@ -91,9 +91,9 @@ const ScenarioBlock: React.FC<ScenarioBlockProps> = ({ scenario, className = '' 
             <span className="text-tag text-ink-3">{scenario.line}</span>
           </div>
 
-          <h3 className="serif reveal text-h3 text-ink">{scenario.title}</h3>
+          <h3 className="reveal text-h3 text-ink">{scenario.title}</h3>
 
-          <blockquote className="scene-quote serif reveal">「{scenario.goal}」</blockquote>
+          <blockquote className="scene-quote reveal">「{scenario.goal}」</blockquote>
 
           <ol className="steps reveal">
             {scenario.steps.map((step, index) => (

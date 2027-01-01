@@ -26,7 +26,7 @@ const Section: React.FC<{
   children: React.ReactNode;
 }> = ({ id, title, lede, children }) => (
   <section id={id} className="border-t border-line pt-8">
-    <h2 className="serif text-lead text-ink">{title}</h2>
+    <h2 className="text-lead text-ink">{title}</h2>
     {lede && <p className="mt-2 text-b text-ink-2">{lede}</p>}
     <div className="mt-5">{children}</div>
   </section>
@@ -38,7 +38,7 @@ const SelfHostPage: React.FC = () => (
     <header className="is-night bg-night">
       <div className="shell flex min-h-[480px] flex-col justify-center pb-16 pt-[120px]">
         <p className="text-tag tracking-[0.16em] text-ink-4">私有部署</p>
-        <h1 className="serif mt-3 max-w-[760px] text-page text-ink">{selfHostIntro.title}</h1>
+        <h1 className="mt-3 max-w-[760px] text-page text-ink">{selfHostIntro.title}</h1>
         <p className="mt-4 max-w-[640px] text-b text-ink-2">{selfHostIntro.lede}</p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <a

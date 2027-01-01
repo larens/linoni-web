@@ -4,6 +4,7 @@ import { mechanismIntro, mechanismSections } from '../data/howItWorks';
 import { getScenario } from '../data/scenarios';
 import { PrimaryDownloadLink } from '../components/DownloadButton';
 import MechanismDiagram from '../components/site/MechanismDiagram';
+import { FigNote } from '../components/site/FigureCaption';
 
 const SectionFigure: React.FC<{
   figure?: (typeof mechanismSections)[number]['figure'];
@@ -12,9 +13,10 @@ const SectionFigure: React.FC<{
 
   if (figure.kind === 'diagram') {
     return (
-      <div className="mt-6 rounded-card bg-paper-2 p-5">
+      <figure className="mt-6 rounded-card bg-paper-2 p-5">
         <MechanismDiagram showLead={false} />
-      </div>
+        <FigNote className="mt-6">{figure.caption}</FigNote>
+      </figure>
     );
   }
 
@@ -42,7 +44,7 @@ const SectionFigure: React.FC<{
           />
         </picture>
       </div>
-      <figcaption className="mt-2 text-tag text-ink-3">{figure.caption}</figcaption>
+      <FigNote>{figure.caption}</FigNote>
     </figure>
   );
 };
@@ -52,7 +54,7 @@ const HowItWorksPage: React.FC = () => (
     <div className="shell">
       <header className="max-w-[720px]">
         <p className="text-tag tracking-[0.16em] text-ink-3">机制</p>
-        <h1 className="serif mt-3 text-page text-ink">{mechanismIntro.title}</h1>
+        <h1 className="mt-3 text-page text-ink">{mechanismIntro.title}</h1>
         <p className="mt-4 text-b text-ink-2">{mechanismIntro.lede}</p>
       </header>
 
@@ -67,7 +69,7 @@ const HowItWorksPage: React.FC = () => (
             <div className="grid gap-6 md:grid-cols-[150px_minmax(0,1fr)] md:gap-12">
               <div>
                 <span className="font-mono text-tag text-brand">{section.code}</span>
-                <h2 className="serif mt-1.5 text-lead text-ink">{section.title}</h2>
+                <h2 className="mt-1.5 text-lead text-ink">{section.title}</h2>
               </div>
 
               <div>

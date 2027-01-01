@@ -8,7 +8,7 @@ import { USAGE_TIERS } from '../../data/downloads';
 const DeployBlock: React.FC = () => (
   <div>
     <div className="max-w-[760px]">
-      <h2 className="serif text-d2 text-ink">{DEPLOY.title}</h2>
+      <h2 className="text-d2 text-ink">{DEPLOY.title}</h2>
     </div>
 
     <ol data-reveal className="stagger mt-10 grid gap-6 md:grid-cols-3 md:gap-8">

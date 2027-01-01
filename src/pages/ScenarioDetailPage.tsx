@@ -37,13 +37,13 @@ const ScenarioDetailPage: React.FC = () => {
             </span>
             <span className="text-tag text-ink-3">{scenario.line}</span>
           </div>
-          <h1 className="serif mt-4 text-page text-ink">{scenario.detail.headline}</h1>
+          <h1 className="mt-4 text-page text-ink">{scenario.detail.headline}</h1>
           <p className="mt-4 text-b text-ink-2">{scenario.detail.lede}</p>
         </header>
 
         <div className="mt-14 grid gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,0.86fr)] md:gap-20">
           <div>
-            <blockquote className="scene-quote serif">「{scenario.goal}」</blockquote>
+            <blockquote className="scene-quote">「{scenario.goal}」</blockquote>
 
             <ol className="steps">
               {scenario.steps.map((step, index) => (

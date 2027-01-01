@@ -37,7 +37,7 @@ const DownloadPage: React.FC = () => {
       <div className="shell">
         <header className="max-w-[760px]">
           <p className="text-tag tracking-[0.16em] text-ink-3">下载</p>
-          <h1 className="serif mt-3 text-page text-ink">下载灵绒个人助理</h1>
+          <h1 className="mt-3 text-page text-ink">下载灵绒个人助理</h1>
           <p className="mt-4 text-b text-ink-2">
             它是一个客户端，得先有个家——那台装好助理的电脑。
           </p>
@@ -72,7 +72,7 @@ const DownloadPage: React.FC = () => {
 
         {/* 前置条件：必须在下载按钮之前 */}
         <section data-reveal className="mt-12 rounded-card bg-white p-6 shadow-sh1 md:p-8">
-          <h2 className="serif reveal text-lead text-ink">在你点下载之前</h2>
+          <h2 className="reveal text-lead text-ink">在你点下载之前</h2>
           <div className="reveal mt-6 grid gap-3 md:grid-cols-2">
             {USAGE_TIERS.map((tier) => (
               <div key={tier.id} className="rounded-ui bg-paper-2 p-5">
@@ -104,7 +104,7 @@ const DownloadPage: React.FC = () => {
         </section>
 
         <section data-reveal className="mt-14 border-t border-line pt-8">
-          <h2 className="serif reveal text-d2 text-ink">平台</h2>
+          <h2 className="reveal text-d2 text-ink">平台</h2>
           <div className="reveal mt-6 overflow-x-auto">
             <table className="data-table">
               <thead>
@@ -131,7 +131,7 @@ const DownloadPage: React.FC = () => {
         </section>
 
         <section data-reveal className="mt-14 border-t border-line pt-8">
-          <h2 className="serif reveal text-d2 text-ink">安装四步</h2>
+          <h2 className="reveal text-d2 text-ink">安装四步</h2>
           <ol className="steps reveal">
             {installSteps.map((step, index) => (
               <li key={step}>
@@ -143,7 +143,7 @@ const DownloadPage: React.FC = () => {
         </section>
 
         <section data-reveal className="mt-14 border-t border-line pt-8">
-          <h2 className="serif reveal text-d2 text-ink">第一次连接失败怎么办</h2>
+          <h2 className="reveal text-d2 text-ink">第一次连接失败怎么办</h2>
           <div className="reveal mt-6 grid gap-4 md:grid-cols-2">
             {failures.map((item) => (
               <div key={item.symptom} className="rounded-card bg-paper-2 p-6">
@@ -155,7 +155,7 @@ const DownloadPage: React.FC = () => {
         </section>
 
         <section data-reveal className="mt-14 border-t border-line pt-8">
-          <h2 className="serif reveal text-d2 text-ink">来源与校验</h2>
+          <h2 className="reveal text-d2 text-ink">来源与校验</h2>
           <p className="reveal mt-5 max-w-[46em] text-b text-ink-2">
             GitHub Releases 是唯一来源；仓库地址是{' '}
             <a
@@ -183,7 +183,7 @@ const DownloadPage: React.FC = () => {
           </p>
 
           <div className="reveal mt-10">
-            <h3 className="serif text-lead text-ink">我们不承诺什么</h3>
+            <h3 className="text-lead text-ink">我们不承诺什么</h3>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               {safety.map((item) => (
                 <div key={item.id} className="rounded-card bg-paper-2 p-6">

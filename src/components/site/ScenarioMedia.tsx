@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { Scenario } from '../../data/scenarios';
 import UiCard from '../mock/UiCard';
 import Modal from './Modal';
+import { FigMark } from './FigureCaption';
 
 type ScenarioMediaProps = {
   scenario: Scenario;
@@ -34,10 +35,7 @@ const ScenarioMedia: React.FC<ScenarioMediaProps> = ({ scenario, className = '' 
             decoding="async"
           />
         </picture>
-        <figcaption className="shot-cap">
-          <b>{photo.caption[0]}</b>
-          <span>{photo.caption[1]}</span>
-        </figcaption>
+        <FigMark caption={photo.caption} />
       </figure>
 
       <button
