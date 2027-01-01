@@ -23,8 +23,12 @@ type NetworkInformation = { saveData?: boolean; effectiveType?: string };
 
 // 点播放后这段时间内，指针拖动不把播放抢回去
 const SCRUB_GUARD_MS = 2500;
-// 目标与当前差值小于这个值就不写 currentTime，避免无意义的 seek
-const SEEK_EPSILON = 0.03;
+// 每帧向目标靠拢的比例：0.15 大约 200ms 收住，看起来像「转头」而不是跳帧
+const SEEK_LERP = 0.15;
+// 往复版是 30fps 编码，写入比 30fps 更密也只会被解码器丢掉
+const VIDEO_FRAME_MS = 1000 / 30;
+// 半帧以内不再写 currentTime
+const SEEK_EPSILON = 1 / 60;
 
 const readConnection = (): NetworkInformation => {
   const nav = navigator as Navigator & { connection?: NetworkInformation };
@@ -134,9 +138,10 @@ const Hero: React.FC = () => {
     };
   }, [videoSrc]);
 
-  // 指针横向拖动 = 逐帧定位：进入首屏暂停并定位，移出恢复循环播放。
-  // 只写 currentTime（精确到帧），不用 fastSeek：往复版关键帧是 0.5s 一格，
-  // fastSeek 会吸附到关键帧，暂停态在部分浏览器上还不重绘，看起来就是「不跟手」。
+  // 指针横向拖动 = 逐帧定位：进入首屏暂停并接管，移出恢复循环播放。
+  // 不直接写目标时间，而是用 rAF 把「显示时间」lerp 向目标靠拢，
+  // 每帧最多写一次 currentTime（按 30fps 限频），看起来才是连续转头而不是跳帧。
+  // 也不用 fastSeek：往复版关键帧是 0.5s 一格，会被吸附成大跳。
   useEffect(() => {
     if (!withVideo || !videoSrc) return;
     const section = sectionRef.current;
@@ -148,38 +153,48 @@ const Hero: React.FC = () => {
     if (window.matchMedia(REDUCE_QUERY).matches) return;
 
     let frame = 0;
-    let pending: number | null = null;
+    let engaged = false;
+    // target：指针算出来的时间；shown：这一帧要显示的时间
+    let target = 0;
+    let shown = 0;
+    let lastWrite = 0;
+    let lastWritten = -1;
 
     const totalTime = () => {
       const value = video.duration;
       return Number.isFinite(value) && value > 0 ? value : 0;
     };
 
-    const flush = () => {
+    const step = () => {
       frame = 0;
-      if (pending === null) return;
-      // metadata 没到就先留着，等 loadeddata / canplay 再来一次
-      if (video.readyState < 1) return;
-      // 上一帧的精确定位还没走完：目标留到 seeked 之后再落，避免 seek 堆积
-      if (video.seeking) return;
-      const next = pending;
-      pending = null;
-      if (Math.abs(video.currentTime - next) < SEEK_EPSILON) return;
-      video.currentTime = next;
+      if (!engaged) return;
+      // 线性插值逼近目标：差值越小步长越小，视觉上就是平滑转头
+      shown += (target - shown) * SEEK_LERP;
+      const rest = Math.abs(target - shown);
+      if (rest < 0.002) shown = target;
+
+      const now = performance.now();
+      // seek 没结束就不叠新的；写入频率按视频真实帧率封顶
+      if (
+        !video.seeking &&
+        now - lastWrite >= VIDEO_FRAME_MS &&
+        Math.abs(shown - lastWritten) >= SEEK_EPSILON
+      ) {
+        video.currentTime = shown;
+        lastWrite = now;
+        lastWritten = shown;
+      }
+
+      if (rest > 0.001) frame = requestAnimationFrame(step);
     };
 
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(flush);
-    };
-
-    // 横向位置按比例映射到整条 9.533s 时间轴（往复版里正播与倒播各占一半）
-    const seekToPointer = (clientX: number) => {
+    const aim = (clientX: number) => {
       const total = totalTime();
       if (!total) return;
       const rect = section.getBoundingClientRect();
       const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-      pending = ratio * total;
-      schedule();
+      target = ratio * total;
+      if (!frame) frame = requestAnimationFrame(step);
     };
 
     const onEnter = (event: PointerEvent) => {
@@ -187,18 +202,28 @@ const Hero: React.FC = () => {
       // 刚点过播放：先让它播完这两秒半
       if (performance.now() < resumeGuardRef.current) return;
       video.pause();
-      seekToPointer(event.clientX);
+      // 从当前播放位置平滑接管，进入时不跳帧
+      engaged = true;
+      shown = video.currentTime;
+      lastWritten = shown;
+      lastWrite = performance.now();
+      aim(event.clientX);
     };
 
     const onMove = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') return;
       if (performance.now() < resumeGuardRef.current) return;
+      if (!engaged) {
+        onEnter(event);
+        return;
+      }
       if (!video.paused && !userPausedRef.current) video.pause();
-      seekToPointer(event.clientX);
+      aim(event.clientX);
     };
 
     const onLeave = () => {
-      pending = null;
+      // 停在最后一帧再接着播，退出时不回跳
+      engaged = false;
       if (frame) {
         cancelAnimationFrame(frame);
         frame = 0;
@@ -209,28 +234,14 @@ const Hero: React.FC = () => {
       void video.play().catch(() => setIsPlaying(false));
     };
 
-    const onSeeked = () => {
-      if (pending !== null) schedule();
-    };
-
-    const onLoaded = () => {
-      if (pending !== null) schedule();
-    };
-
     section.addEventListener('pointerenter', onEnter);
     section.addEventListener('pointermove', onMove, { passive: true });
     section.addEventListener('pointerleave', onLeave);
-    video.addEventListener('seeked', onSeeked);
-    video.addEventListener('loadeddata', onLoaded);
-    video.addEventListener('canplay', onLoaded);
 
     return () => {
       section.removeEventListener('pointerenter', onEnter);
       section.removeEventListener('pointermove', onMove);
       section.removeEventListener('pointerleave', onLeave);
-      video.removeEventListener('seeked', onSeeked);
-      video.removeEventListener('loadeddata', onLoaded);
-      video.removeEventListener('canplay', onLoaded);
       if (frame) cancelAnimationFrame(frame);
     };
   }, [withVideo, videoSrc]);
